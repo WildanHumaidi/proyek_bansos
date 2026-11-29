@@ -51,7 +51,11 @@ function useDesign() {
           .rt-sidebar.open { transform: translateX(0); box-shadow: 0 0 0 100vmax rgba(15,23,42,.35); }
           .rt-main { min-height: 0; }
           .rt-header { padding: 0 12px !important; height: 56px !important; gap: 8px; }
-          .rt-header-title { font-size: 14px !important; }
+          /* Judul boleh menyusut, tombol aksi tidak boleh meluber keluar header.
+             Tanpa min-width:0 judul berubah dua baris dan menabrak tombol. */
+          .rt-header-title { font-size: 14px !important; min-width: 0; }
+          .rt-header-title h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .rt-header-actions { flex: 0 0 auto; }
           .rt-main-pad { padding: 16px 12px !important; }
           .rt-burger { display: inline-flex !important; }
         }
@@ -1000,7 +1004,7 @@ export default function RtDashboard() {
             </h1>
             {loading && <p style={{ fontSize: 11, color: '#334155', margin: 0 }}>Memuat data...</p>}
           </div>
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div className="rt-header-actions" style={{ display: 'flex', gap: 10 }}>
             {activeMenu === 'warga' && (
               <button
                 onClick={() => setModalWarga(true)}
@@ -1020,9 +1024,6 @@ export default function RtDashboard() {
               >
                 <MI name="person_add" size={16} /> Tambah Warga
               </button>
-            )}
-            {activeMenu === 'ranking' && (
-              <TombolExport jenis="saw" label="hasil perangkingan SAW" onInfo={showToast} />
             )}
           </div>
         </header>
@@ -2231,8 +2232,9 @@ export default function RtDashboard() {
                       Peringkat Prioritas Penerima Bansos — {rtLabel(userData.rt)}
                     </div>
                     <div style={{ fontSize: 12, color: '#334155', marginTop: 3 }}>
-                      Peringkat dihitung bersama seluruh RW 08 — sama dengan yang dilihat Ketua RW.
-                      Nilai tertinggi = prioritas utama penerima.
+                      Angka peringkat adalah posisi di seluruh RW 08 — sama dengan yang dilihat
+                      Ketua RW, jadi perbandingan antar-RT tetap adil. Daftar ini hanya memuat
+                      warga wilayah Anda.
                     </div>
                   </div>
                   <TombolExport jenis="saw" label="hasil perangkingan SAW" onInfo={showToast} />
@@ -2252,7 +2254,7 @@ export default function RtDashboard() {
                 <table className="mob-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr style={{ background: '#F0F6FF', borderBottom: '1px solid #DBEAFE' }}>
-                      {['Peringkat RW', 'Nama Warga', 'RT', 'Nilai Preferensi (V)'].map((h) => (
+                      {['Peringkat Global RW', 'Nama Warga', 'RT', 'Nilai Preferensi (V)'].map((h) => (
                         <th
                           key={h}
                           style={{
