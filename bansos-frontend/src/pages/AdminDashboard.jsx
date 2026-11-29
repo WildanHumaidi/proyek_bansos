@@ -5,7 +5,7 @@ import RankingWarnings from '../components/RankingWarnings';
 import PengaduanPanel from '../components/PengaduanPanel';
 import KotakCari from '../components/KotakCari';
 import TombolExport from '../components/TombolExport';
-import { rtLabel } from '../lib/rt';
+import { rtLabel, rtInt, rtSama } from '../lib/rt';
 import { unduhLaporanSaw } from '../lib/report';
 import { pasangLabelTabel } from '../lib/mobTable';
 
@@ -609,6 +609,13 @@ export default function AdminDashboard() {
   const [cariRankingAdmin, setCariRankingAdmin] = useState('');
   const [filterRole, setFilterRole] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
+  // Filter wilayah. Admin melihat SEMUA RT sekaligus (berbeda dari RT yang
+  // hanya wilayahnya), jadi tanpa filter ini menyaring satu RT berarti
+  // menggulir seluruh RW. RW sudah punya filter serupa.
+  const [filterRt, setFilterRt] = useState('all');
+  // Tujuan filter RT: satu nilai dipakai bersama tabel Data Kuesioner, Matriks
+  // SAW, dan Hasil Keputusan supaya admin tidak perlu memilih ulang per tabel.
+  const [filterRtRanking, setFilterRtRanking] = useState('all');
   const [toast, setToast] = useState(null);
 
   const showToast = (msg, type = 'success') => {
@@ -950,22 +957,50 @@ export default function AdminDashboard() {
   const countDiterima = pengajuanList.filter((p) => p.status === 'disetujui').length;
   const countDitolak = pengajuanList.filter((p) => p.status === 'ditolak').length;
 
-  // Pencarian tabel Hasil Keputusan (peringkat global RW).
+  /**
+   * Daftar RT yang benar-benar ada di data, diambil dari pengajuan + akun.
+   * Sengaja tidak di-hardcode: kalau kelurahan menambah RT baru, filternya ikut
+   * sendiri tanpa perlu mengubah kode.
+   */
+  const daftarRt = (() => {
+    const set = new Set();
+    pengajuanList.forEach((p) => {
+      const n = rtInt(p.warga?.rt);
+      if (n !== null) set.add(n);
+    });
+    userList.forEach((u) => {
+      const n = rtInt(u.rt);
+      if (n !== null) set.add(n);
+    });
+    return [...set].sort((a, b) => a - b);
+  })();
+
+  /** Jumlah pengajuan per RT untuk label tombol filter. */
+  const jumlahPerRt = (nomor) =>
+    pengajuanList.filter((p) => rtInt(p.warga?.rt) === nomor).length;
+
+  // Pencarian tabel Hasil Keputusan (peringkat global RW) + filter RT.
   const rankingAdminTampil = (() => {
+    const perRt =
+      filterRtRanking === 'all'
+        ? rankingData
+        : rankingData.filter((r) => rtInt(r.rt) === rtInt(filterRtRanking));
+
     const q = cariRankingAdmin.trim().toLowerCase();
-    if (!q) return rankingData;
-    return rankingData.filter((r) =>
+    if (!q) return perRt;
+    return perRt.filter((r) =>
       [r.nama_warga, r.alamat, r.rt].some((v) => String(v ?? '').toLowerCase().includes(q))
     );
   })();
 
   const filteredUsers = userList.filter((u) => {
     const matchRole = filterRole === 'all' || u.role === filterRole;
+    const matchRt = filterRt === 'all' || rtInt(u.rt) === rtInt(filterRt);
     const matchSearch =
       !searchUser ||
       u.name?.toLowerCase().includes(searchUser.toLowerCase()) ||
       u.username?.toLowerCase().includes(searchUser.toLowerCase());
-    return matchRole && matchSearch;
+    return matchRole && matchRt && matchSearch;
   });
 
   const filteredPengajuan = (() => {
@@ -978,12 +1013,17 @@ export default function AdminDashboard() {
               : p.status === filterStatus
           );
 
-    // Pencarian nama/alamat di atas filter status. Tanpa ini admin harus
+    // Filter wilayah, di atas filter status. rtInt() dipakai supaya '1',
+    // '001', dan 1 dianggap RT yang sama.
+    const perRt =
+      filterRt === 'all' ? perStatus : perStatus.filter((p) => rtInt(p.warga?.rt) === rtInt(filterRt));
+
+    // Pencarian nama/alamat di atas filter status & RT. Tanpa ini admin harus
     // menggulir ratusan baris untuk menemukan satu warga.
     const q = (searchPengajuan || '').trim().toLowerCase();
-    if (!q) return perStatus;
+    if (!q) return perRt;
 
-    return perStatus.filter((p) =>
+    return perRt.filter((p) =>
       [p.warga?.nama_lengkap, p.warga?.alamat, p.warga?.rt].some((v) =>
         String(v ?? '').toLowerCase().includes(q)
       )
@@ -2029,6 +2069,48 @@ export default function AdminDashboard() {
                 </div>
               )}
 
+              {/* Filter wilayah — admin melihat semua RT sekaligus, jadi tanpa
+                  ini menyaring satu RT berarti menggulir seluruh RW.
+                  Label diletakkan di barisnya sendiri: menaruhnya sebaris dengan
+                  chip membuat teks "WILAYAH" menempel ke tombol pertama di layar
+                  sempit. */}
+              {(activeMenu === 'pengajuan' || activeMenu === 'matriks') && daftarRt.length > 1 && (
+                <div className="no-print" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 800, color: '#475569', letterSpacing: '.4px' }}>
+                    WILAYAH
+                  </span>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    {['all', ...daftarRt].map((rt) => {
+                      const aktif = filterRt === rt || rtSama(filterRt, rt);
+                      return (
+                        <button
+                          key={rt}
+                          onClick={() => setFilterRt(rt)}
+                          aria-pressed={aktif}
+                          style={{
+                            padding: '7px 13px',
+                            minHeight: 40,
+                            borderRadius: 8,
+                            border: `1.5px solid ${aktif ? '#0b3fa8' : '#a9c7f0'}`,
+                            background: aktif ? '#0b3fa8' : '#fff',
+                            color: aktif ? '#fff' : '#374151',
+                            fontSize: 12,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            transition: '.12s',
+                          }}
+                        >
+                          {rt === 'all' ? 'Semua RT' : rtLabel(rt)}
+                          <span style={{ marginLeft: 6, opacity: 0.8 }}>
+                            ({rt === 'all' ? pengajuanList.length : jumlahPerRt(rt)})
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Peringatan matriks belum lengkap */}
               {activeMenu === 'matriks' &&
                 pengajuanList.some(
@@ -2081,13 +2163,15 @@ export default function AdminDashboard() {
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
                       {activeMenu === 'matriks'
-                        ? `Matriks Nilai SAW — ${pengajuanList.filter((p) => p.status === 'disetujui').length} warga disetujui`
+                        ? `Matriks Nilai SAW — ${filteredPengajuan.filter((p) => p.status === 'disetujui').length} warga disetujui`
                         : `Total ${filteredPengajuan.length} Kuesioner`}
                     </div>
                     <div style={{ fontSize: 12, color: '#334155', marginTop: 2 }}>
                       {activeMenu === 'matriks'
                         ? 'Nilai rij dari sub-kriteria masing-masing warga'
-                        : 'Data kuesioner dari seluruh wilayah RT'}
+                        : filterRt === 'all'
+                          ? 'Data kuesioner dari seluruh wilayah RT'
+                          : `Data kuesioner wilayah ${rtLabel(filterRt)}`}
                     </div>
                   </div>
                 {activeMenu === 'pengajuan' && (
@@ -2379,6 +2463,31 @@ export default function AdminDashboard() {
                   hasil={rankingAdminTampil.length}
                   total={rankingData.length}
                 />
+                {daftarRt.length > 1 &&
+                  ['all', ...daftarRt].map((rt) => {
+                    const aktif = filterRtRanking === rt || rtSama(filterRtRanking, rt);
+                    return (
+                      <button
+                        key={rt}
+                        onClick={() => setFilterRtRanking(rt)}
+                        aria-pressed={aktif}
+                        style={{
+                          padding: '7px 13px',
+                          minHeight: 40,
+                          borderRadius: 8,
+                          border: `1.5px solid ${aktif ? '#0b3fa8' : '#a9c7f0'}`,
+                          background: aktif ? '#0b3fa8' : '#fff',
+                          color: aktif ? '#fff' : '#374151',
+                          fontSize: 12,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          transition: '.12s',
+                        }}
+                      >
+                        {rt === 'all' ? 'Semua RT' : rtLabel(rt)}
+                      </button>
+                    );
+                  })}
               </div>
 
               <div
@@ -2936,6 +3045,33 @@ export default function AdminDashboard() {
                     </button>
                   ))}
                 </div>
+                {daftarRt.length > 1 && (
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {['all', ...daftarRt].map((rt) => {
+                      const aktif = filterRt === rt || rtSama(filterRt, rt);
+                      return (
+                        <button
+                          key={rt}
+                          onClick={() => setFilterRt(rt)}
+                          aria-pressed={aktif}
+                          style={{
+                            padding: '7px 13px',
+                            borderRadius: 8,
+                            border: `1.5px solid ${aktif ? '#0b3fa8' : '#cbd5e1'}`,
+                            background: aktif ? '#0b3fa8' : '#fff',
+                            color: aktif ? '#fff' : '#334155',
+                            fontSize: 12,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            transition: '.12s',
+                          }}
+                        >
+                          {rt === 'all' ? 'Semua RT' : rtLabel(rt)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
                 <span
                   style={{ marginLeft: 'auto', fontSize: 12, color: '#334155', fontWeight: 600 }}
                 >
