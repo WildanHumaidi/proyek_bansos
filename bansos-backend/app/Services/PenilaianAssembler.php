@@ -20,11 +20,13 @@ class PenilaianAssembler
      * Bangun ulang seluruh penilaian satu pengajuan dari jawaban mentah.
      *
      * @param  array<string, mixed>  $jawaban  ['q1' => '...', ...]
+     * @param  bool  $tulis  false = hitung & validasi saja (dry-run), tanpa
+     *                       menyentuh tabel penilaian.
      * @return array{terbentuk: int, tidak_cocok: array<int, array{key:string, kriteria:int, jawaban:string, alasan:string}>}
      *
      * @throws JawabanTidakDikenalException  bila strict dan ada jawaban tak dikenal.
      */
-    public static function bangun(int $idPengajuan, array $jawaban, bool $strict = true): array
+    public static function bangun(int $idPengajuan, array $jawaban, bool $strict = true, bool $tulis = true): array
     {
         $subKriteria = SubKriteria::all();
 
@@ -54,7 +56,7 @@ class PenilaianAssembler
             throw new JawabanTidakDikenalException($peta['error']);
         }
 
-        if ($peta['ok']) {
+        if ($peta['ok'] && $tulis) {
             Penilaian::where('id_pengajuan', $idPengajuan)->delete();
 
             foreach ($peta['hasil'] as $idKriteria => $idSubkriteria) {

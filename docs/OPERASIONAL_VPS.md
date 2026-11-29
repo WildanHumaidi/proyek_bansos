@@ -6,7 +6,8 @@ sudah dijalankan dan diverifikasi, bukan rencana.
 ## Alamat
 
 ```
-https://bansoshub.duckdns.org      domain publik (TLS, port standar)
+https://bansoshub.duckdns.org      domain publik utama (TLS, port standar)
+https://bansoshub.kozow.com        domain publik kedua (Dynu, SAN cert bersama)
 http://31.59.119.233:8080          alamat lama, sekarang 308 redirect ke domain
 root@31.59.119.233 -p 20209        SSH, key ~/.ssh/bansos_vps
 ```
@@ -15,6 +16,13 @@ Tidak ada lagi trafik yang dilayani lewat HTTP polos: `:8080` hanya membalas
 `308` ke domain, jadi password tidak pernah lewat jaringan tanpa enkripsi. Pakai
 `https://bansoshub.duckdns.org/up` untuk health check — `:8080/up` sekarang
 membalas 308, bukan 200.
+
+Domain kedua (`bansoshub.kozow.com`, service Dynu gratis) diatur 2026-11-28:
+satu sertifikat SAN Let's Encrypt berlaku untuk dua nama sekaligus, nginx
+`server_name` berisi keduanya, dan `.env` menyebut keduanya di
+`CORS_ALLOWED_ORIGINS`/`SANCTUM_STATEFUL_DOMAINS`. Perpanjangan otomatis acme.sh
+tetap memperbarui SAN bertambah — jangan pernah buat vhost sertifikat terpisah
+untuk Kozow, cukup ikut cert DuckDNS yang sudah ada.
 
 ## Kenapa HTTPS-nya bisa di port 443
 

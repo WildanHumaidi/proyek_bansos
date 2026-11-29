@@ -529,6 +529,7 @@ class JurnalKelompokTest extends TestCase
             'username' => 'akunlog',
             'password' => 'rahasia123',
             'role' => 'warga',
+            'rt' => '001',
         ])->assertStatus(201);
 
         $res = $this->getJson('/api/logs')->assertOk();

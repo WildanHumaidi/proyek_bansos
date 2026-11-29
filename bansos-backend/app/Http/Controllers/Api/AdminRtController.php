@@ -636,13 +636,7 @@ class AdminRtController extends Controller
 
             return response()->json([
                 'success' => $hasil['banyak_gagal'] === 0,
-                'message' => $hasil['banyak_gagal'] === 0
-                    ? sprintf(
-                        'Berhasil! %d data warga tersimpan (status: menunggu verifikasi), %d akun login dibuat.',
-                        $hasil['banyak_import'],
-                        $hasil['banyak_akun']
-                    )
-                    : sprintf('Import dibatalkan: %d baris gagal.', $hasil['banyak_gagal']),
+                'message' => $this->ringkasPesanImport($hasil),
                 'banyak_import' => $hasil['banyak_import'],
                 'banyak_skip' => $hasil['banyak_skip'],
                 'banyak_gagal' => $hasil['banyak_gagal'],
@@ -677,6 +671,48 @@ class AdminRtController extends Controller
     // ==========================================
 
     /**
+     * Ringkasan hasil impor untuk operator.
+     *
+     * Angka "0 tersimpan" tanpa alasan terbaca seperti kegagalan. Ketika semua
+     * baris ternyata duplikat (impor ulang file yang sama), pesannya harus
+     * menyebut itu — bukan menyisakan operator menebak.
+     *
+     * @param  array{banyak_import:int, banyak_skip:int, banyak_gagal:int, banyak_akun:int}  $hasil
+     */
+    private function ringkasPesanImport(array $hasil): string
+    {
+        if ($hasil['banyak_gagal'] > 0) {
+            return sprintf(
+                'Import dibatalkan: %d baris gagal diproses. Tidak ada data yang disimpan.',
+                $hasil['banyak_gagal']
+            );
+        }
+
+        if ($hasil['banyak_import'] === 0 && $hasil['banyak_akun'] === 0) {
+            return sprintf(
+                'Tidak ada data baru: seluruh %d baris sudah ada di database (nama + RT + alamat sama). '
+                .'Tidak ada yang digandakan maupun ditimpa.',
+                $hasil['banyak_skip']
+            );
+        }
+
+        $pesan = sprintf(
+            'Berhasil! %d data warga tersimpan (status: menunggu verifikasi), %d akun login dibuat.',
+            $hasil['banyak_import'],
+            $hasil['banyak_akun']
+        );
+
+        if ($hasil['banyak_skip'] > 0) {
+            $pesan .= sprintf(
+                ' %d baris dilewati karena sudah ada di database.',
+                $hasil['banyak_skip']
+            );
+        }
+
+        return $pesan;
+    }
+
+    /**
      * POST /api/admin/fix-data
      *
      * P2-02: mode default dry-run — tidak mengubah apa pun, hanya melaporkan
@@ -701,6 +737,13 @@ class AdminRtController extends Controller
         $countOk = 0;
         $countError = 0;
 
+        // Mode dry-run WAJIB tidak mengubah apa pun. PenilaianAssembler::bangun()
+        // menghapus lalu menulis ulang baris penilaian saat pemetaan berhasil,
+        // jadi membangunnya di luar mode apply membuat "dry-run" menulis data
+        // (ID penilaian berubah tiap pemanggilan). Di sini pemetaan hanya
+        // dihitung (preview), penulisan penilaian dilakukan khusus mode apply.
+        $modeTulis = $mode === 'apply';
+
         foreach ($semuaPengajuan as $p) {
             $idPengajuan = $p->id_pengajuan;
 
@@ -708,7 +751,8 @@ class AdminRtController extends Controller
                 $hasil = PenilaianAssembler::bangun(
                     $idPengajuan,
                     json_decode($p->jawaban_mentah, true) ?: [],
-                    strict: true
+                    strict: true,
+                    tulis: $modeTulis
                 );
 
                 $laporan[] = [
