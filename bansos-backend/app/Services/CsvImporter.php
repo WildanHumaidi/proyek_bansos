@@ -349,11 +349,45 @@ class CsvImporter
         // nama saja — nama kembar di RT/alamat berbeda adalah rumah tangga
         // berbeda. Bila baris persis sama sudah ada, skip (import ulang aman,
         // tidak menggandakan dan tidak menimpa).
+        //
+        // Perbandingan WAJIB simetris. Sebelumnya sisi PHP memakai
+        // mb_strtolower($nama) tanpa trim, sedangkan sisi SQL memakai
+        // LOWER(TRIM(nama_lengkap)): kolom nama menyimpan spasi ekor dari CSV
+        // ("Dwi purnomo "), sehingga "Dwi purnomo" dari file tidak pernah
+        // dianggap sama dan impor ulang MENGGANDAKAN data. Kedua sisi sekarang
+        // dinormalisasi lewat pembandingNorm()/normalisasiSql() yang setara.
         $existing = Warga::query()
-            ->whereRaw('LOWER(TRIM(nama_lengkap)) = ?', [mb_strtolower($nama)])
+            ->whereRaw($this->normalisasiSql('nama_lengkap').' = ?', [$this->pembandingNorm($nama)])
             ->whereRaw('CAST(rt AS UNSIGNED) = ?', [$rtInt])
-            ->whereRaw('LOWER(TRIM(COALESCE(alamat, \'\'))) = ?', [mb_strtolower($alamat)])
+            ->whereRaw($this->normalisasiSql("COALESCE(alamat, '')").' = ?', [$this->pembandingNorm($alamat)])
             ->first();
+
+        // Lapis kedua: alamat yang ditulis berbeda untuk rumah yang sama.
+        //
+        // Data produksi berisi alamat yang TERPOTONG ("Jl.amir marsiah") untuk
+        // baris yang di CSV berbunyi "Jl.amir marsiah no.85", dan sebagian CSV
+        // membawa penanda "rt 1 rw 8" di dalam teks alamat. Tanpa lapis ini,
+        // impor ulang dataset resmi membuat 33 warga duplikat (kejadian nyata).
+        //
+        // Aturan pengaman: pencocokan hanya dilakukan bila (nama, RT) itu
+        // menunjuk TEPAT SATU baris lama. Kalau ada lebih dari satu — misalnya
+        // dua rumah tangga bernama sama di RT yang sama — alamat tidak dipakai
+        // untuk menebak, karena menggabungkan dua rumah tangga berbeda jauh
+        // lebih merusak daripada membuat satu baris baru.
+        if (! $existing) {
+            $kandidat = Warga::query()
+                ->whereRaw($this->normalisasiSql('nama_lengkap').' = ?', [$this->pembandingNorm($nama)])
+                ->whereRaw('CAST(rt AS UNSIGNED) = ?', [$rtInt])
+                ->get(['id_warga', 'nama_lengkap', 'alamat', 'rt']);
+
+            if ($kandidat->count() === 1) {
+                $lama = $kandidat->first();
+
+                if ($this->alamatSama($this->alamatKanonik($alamat), $this->alamatKanonik($lama->alamat))) {
+                    $existing = $lama;
+                }
+            }
+        }
 
         if ($existing) {
             // Impor ulang: data tidak ditimpa, tetapi warga lama yang belum
@@ -404,6 +438,131 @@ class CsvImporter
             'password_awal' => $akun['password_awal'],
             'akun_baru' => $akun['akun_baru'],
         ];
+    }
+
+    /**
+     * Normalisasi teks untuk PERBANDINGAN dedup — sisi PHP.
+     *
+     * Harus menghasilkan bentuk yang sama dengan normalisasiSql() di sisi
+     * database, kalau tidak dedup jadi sepihak dan impor ulang menggandakan
+     * data: huruf kecil, semua whitespace (spasi/tab/newline) diringkas jadi
+     * satu spasi, spasi di ujung dibuang.
+     */
+    public function pembandingNorm(?string $teks): string
+    {
+        $s = mb_strtolower((string) $teks, 'UTF-8');
+        // \s di mode /u mencakup spasi, tab, newline, dan NBSP.
+        $s = preg_replace('/[\s\x{00A0}]+/u', ' ', $s) ?? $s;
+
+        return trim($s);
+    }
+
+    /**
+     * Bentuk kanonik alamat untuk perbandingan antar-penulisan.
+     *
+     * Membuang penanda wilayah yang sering ikut tertulis di kolom alamat
+     * ("rt 1 rw 8", "rt01/08", "Rw.08/03"), tanda baca, dan spasi berlebih —
+     * semuanya bagian yang sama sekali tidak mengubah rumah mana yang dimaksud.
+     * Nomor rumah SENGAJA dipertahankan karena itu yang membedakan dua rumah
+     * di jalan yang sama.
+     */
+    public function alamatKanonik(?string $alamat): string
+    {
+        $s = $this->pembandingNorm($alamat);
+
+        // Tanda baca jadi pemisah LEBIH DULU, supaya "Rw.08/03" dan "no.65"
+        // terbaca sebagai "rw 08 03" dan "no 65". Kalau urutannya dibalik,
+        // titik pada "Rw." membuat pola penanda wilayah tidak pernah cocok.
+        $s = preg_replace('/[^a-z0-9]+/u', ' ', $s) ?? $s;
+
+        // "rt 3", "rt 03 08", "rt01/08" → dibuang (tanda "/" sudah jadi spasi).
+        $s = preg_replace('/\brt\s*0?\d+(\s+0?\d+)?\b/u', ' ', $s) ?? $s;
+        // "rw 8", "rw 08", "rw 08 03" → dibuang.
+        $s = preg_replace('/\brw\s*0?\d+(\s+0?\d+)?\b/u', ' ', $s) ?? $s;
+
+        return trim(preg_replace('/\s+/u', ' ', $s) ?? $s);
+    }
+
+    /**
+     * Apakah dua alamat kanonik menunjuk rumah yang sama?
+     *
+     * Selain bentuk yang sama persis, diterima juga dua kasus yang murni
+     * perbedaan cara menulis — bukan rumah yang berbeda:
+     *
+     *  1. Selisihnya hanya nomor/nomor blok
+     *     ("jl amir marsiah" vs "jl amir marsiah no 85").
+     *  2. Selisihnya hanya keterangan wilayah administratif
+     *     ("jl h amir marsiah" vs "jl h amir marsiah kel meruyung kec limo").
+     *
+     * Pemanggil WAJIB sudah memastikan (nama, RT) hanya menunjuk satu baris;
+     * lihat prosesBaris(). Nomor rumah yang berbeda TIDAK dianggap sama.
+     */
+    public function alamatSama(string $a, string $b): bool
+    {
+        if ($a === $b) {
+            return true;
+        }
+        if ($a === '' || $b === '') {
+            return false;
+        }
+
+        [$pendek, $panjang] = mb_strlen($a) <= mb_strlen($b) ? [$a, $b] : [$b, $a];
+
+        if (! str_starts_with($panjang, $pendek.' ')) {
+            return false;
+        }
+
+        // Bandingkan nomor rumah lebih dulu: kalau keduanya menyebut nomor dan
+        // nomornya berbeda, itu rumah yang berbeda walau awalannya sama.
+        $nomorPendek = $this->nomorRumah($pendek);
+        $nomorPanjang = $this->nomorRumah($panjang);
+
+        if ($nomorPendek !== null && $nomorPanjang !== null && $nomorPendek !== $nomorPanjang) {
+            return false;
+        }
+
+        $sisa = substr($panjang, mb_strlen($pendek) + 1);
+
+        // (1) sisa berupa nomor rumah yang tidak disebut alamat pendek
+        if ($nomorPendek === null && preg_match('/^(no|nomor|blok|blk)\b/u', $sisa)) {
+            return true;
+        }
+
+        // (2) sisa hanya keterangan wilayah administratif
+        if (preg_match('/^(rt|rw|kel|kelurahan|kec|kecamatan|kota|kab|kabupaten|desa|dsn|dusun)\b/u', $sisa)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /** Nomor rumah yang tertulis di alamat, mis. "no 85" → "85". */
+    private function nomorRumah(string $alamatKanonik): ?string
+    {
+        if (preg_match('/(?:\bno|\bnomor|\bblok|\bblk)\s*([0-9]+[a-z]?)/u', $alamatKanonik, $m)) {
+            return $m[1];
+        }
+
+        return null;
+    }
+
+    /**
+     * Ekspresi SQL yang setara dengan pembandingNorm() untuk satu kolom.
+     *
+     * Dipakai agar kolom yang menyimpan spasi ganda/ekor dari CSV lama tetap
+     * dibandingkan pada bentuk yang sama dengan baris baru.
+     */
+    private function normalisasiSql(string $kolom): string
+    {
+        // TRIM + regex pengganti spasi beruntun. REPLACE berulang dipakai agar
+        // tetap jalan di MySQL 8 maupun MariaDB (REGEXP_REPLACE baru ada di
+        // MySQL 8.0.4 dan tidak portabel ke suite tes SQLite).
+        $ekspresi = "TRIM(LOWER({$kolom}))";
+        for ($i = 0; $i < 4; $i++) {
+            $ekspresi = "REPLACE({$ekspresi}, '  ', ' ')";
+        }
+
+        return "(TRIM({$ekspresi}))";
     }
 
     /**

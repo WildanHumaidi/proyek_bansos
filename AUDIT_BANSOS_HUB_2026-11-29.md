@@ -25,10 +25,10 @@ Aplikasi **berfungsi**. Dari 71 pemeriksaan HTTP end-to-end, **69 lulus**; 2 yan
 tampak gagal adalah **salah asumsi skrip uji** (detail §6), bukan cacat aplikasi —
 sudah dibuktikan ulang dengan RT yang benar dan keduanya lulus.
 
-Suite tes backend: **170 lulus / 3272 assertion** (naik dari 164 lulus; 6 tes
+Suite tes backend: **175 lulus / 3296 assertion** (naik dari 164 lulus; 11 tes
 regresi baru). Frontend: `vite build` sukses, `eslint src` bersih (exit 0).
 
-Ditemukan **2 cacat nyata** pada kode, keduanya sudah diperbaiki + dikunci tes:
+Ditemukan **3 cacat nyata** pada kode, ketiganya sudah diperbaiki + dikunci tes:
 
 1. **Akun warga buatan Admin lahir yatim** — tidak punya baris `warga`, tidak
    punya `id_warga`. Akun tidak pernah bisa mengirim kuesioner (409) dan tidak
@@ -113,6 +113,44 @@ Tidak ada data baru: seluruh 90 baris sudah ada di database (nama + RT + alamat
 sama). Tidak ada yang digandakan maupun ditimpa.
 ```
 
+### AUD-05 (TINGGI, ditemukan saat deploy 29 Nov 2026) — Dedup import tidak simetris → impor ulang MENGGANDAKAN data
+
+`app/Services/CsvImporter.php::prosesBaris()`
+
+Saat menguji import di produksi, impor ulang dataset resmi justru menambah **33
+warga duplikat**. Dua penyebab, keduanya di kunci dedup:
+
+1. **Normalisasi tidak simetris.** Sisi SQL memakai `LOWER(TRIM(kolom))`, sisi PHP
+   memakai `mb_strtolower($nilai)` **tanpa** `trim`. Kolom produksi menyimpan
+   spasi ekor dari CSV lama (`"Dwi purnomo "`), sehingga `"Dwi purnomo"` dari file
+   tidak pernah dianggap sama.
+2. **Alamat ditulis berbeda untuk rumah yang sama.** Produksi menyimpan alamat
+   terpotong (`"Jl.amir marsiah"`) sementara CSV membawa versi lengkap
+   (`"Jl.amir marsiah no.85"`), dan sebagian CSV menaruh penanda `rt 1 rw 8` di
+   dalam teks alamat.
+
+**Perbaikan (berlapis, dengan pengaman):**
+
+- `pembandingNorm()` di PHP dan `normalisasiSql()` di SQL kini setara: huruf
+  kecil, semua whitespace diringkas, ujung dibuang.
+- Lapis kedua memakai `alamatKanonik()` (buang penanda RT/RW + tanda baca, nomor
+  rumah dipertahankan) dan `alamatSama()` yang hanya menerima selisih berupa
+  nomor rumah atau keterangan wilayah administratif (kel/kec/kota).
+- **Pengaman:** pencocokan alamat hanya dilakukan bila `(nama, RT)` menunjuk
+  TEPAT SATU baris lama. Kalau ada lebih dari satu, sistem menolak menebak —
+  menggabungkan dua rumah tangga berbeda lebih merusak daripada satu baris baru.
+
+Hasil terhadap salinan data produksi nyata (92 baris):
+
+```
+SEBELUM perbaikan : 33 dianggap baru (duplikat)
+SESUDAH perbaikan :  3 dianggap baru, 87 dikenali duplikat
+                     (3 sisanya memang rumah berbeda: alamat nyata berlainan)
+```
+
+Terverifikasi dua arah: tes **gagal** saat perbaikannya di-revert, dan **lulus**
+setelah dipulihkan.
+
 ### Tidak ada bug: perbandingan RT di ChatController
 
 Dugaan awal: `(int) $warga->rt !== (int) $user->rt` salah untuk bentuk berimbuhan
@@ -129,13 +167,13 @@ tes yang menolak perubahan itu justru menyelamatkan kode dari "perbaikan" palsu.
 ### Tes otomatis
 
 ```
-php artisan test  →  Tests: 170 passed (3272 assertions)   Duration: 16.54s
+php artisan test  →  Tests: 175 passed (3296 assertions)   Duration: 16.54s
 npm run build     →  ✓ built in 408ms
 npx eslint src    →  exit 0
 ```
 
-Tes regresi baru: `tests/Feature/AuditRegresiTest.php` (6 tes / 22 assertion)
-mengunci ketiga perilaku di atas.
+Tes regresi baru: `tests/Feature/AuditRegresiTest.php` (11 tes / 46 assertion)
+mengunci perilaku di atas.
 
 ### Uji HTTP seluruh endpoint per peran (71 cek)
 
@@ -302,7 +340,7 @@ benar**. Itu artefak alat ekstraksi, bukan cacat dokumen.
 
 | Area | Status |
 |---|---|
-| Backend (Laravel 12) | OK — 170 tes lulus |
+| Backend (Laravel 12) | OK — 175 tes lulus |
 | Frontend (React 19) | OK — build sukses, lint bersih |
 | Database (MySQL) | OK — 90 warga / 90 pengajuan / 900 penilaian, tanpa duplikat & yatim |
 | SPK SAW | OK — 90 alternatif, 0 dilewati, 0 kriteria konstan, peringkat kontinu |

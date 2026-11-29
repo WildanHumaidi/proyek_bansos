@@ -63,6 +63,16 @@ class AuditRegresiTest extends TestCase
         ];
     }
 
+    /** Header CSV sesuai formulir resmi (dipisah titik koma). */
+    private function header(): string
+    {
+        return 'Timestamp;NAMA : ;ALAMAT :;JUMLAH KARTU KELUARGA (KK) DALAM SATU RUMAH : ;'
+            .'JUMLAH ANGGOTA KELUARGA DALAM SATU RUMAH : ;PENDIDIKAN KEPALA KELUARGA : ;'
+            .'JUMLAH ANGGOTA KELUARGA MASIH SEKOLAH/KULIAH : ;PENGELUARAN BULANAN 1 RUMAH : ;'
+            .'PENGHASILAN BULANAN DALAM 1 RUMAH : ;STATUS KEPEMILIKAN RUMAH : ;'
+            .'SUMBER AIR BERSIH :;SUMBER PENERANGAN RUMAH :;TRANSPORTASI YANG DIGUNAKAN : ;RT';
+    }
+
     // ── 1. Akun warga buatan Admin wajib tertaut identitas warga ────────────
 
     public function test_admin_membuat_akun_warga_langsung_tertaut_dan_bisa_mengajukan(): void
@@ -221,5 +231,132 @@ class AuditRegresiTest extends TestCase
         Sanctum::actingAs($rt);
 
         $this->getJson("/api/chat/{$pengajuan->id_pengajuan}")->assertStatus(403);
+    }
+
+    // ── 4. Dedup import harus simetris (bug produksi 29 Nov 2026) ───────────
+
+    /**
+     * Produksi menyimpan kolom dari CSV lama apa adanya: nama berakhir spasi
+     * ("Dwi purnomo ") dan alamat bisa berisi spasi ganda. Query dedup lama
+     * memakai LOWER(TRIM(kolom)) di SQL tetapi mb_strtolower($nilai) tanpa
+     * trim di PHP, sehingga baris yang sama dari file TIDAK dikenali dan impor
+     * ulang menggandakan warga (kejadian nyata: 33 duplikat di produksi).
+     */
+    public function test_import_ulang_tidak_menggandakan_walau_kolom_menyimpan_spasi_ekor(): void
+    {
+        // Warga lama tersimpan dengan spasi ekor & spasi ganda, seperti di produksi.
+        Warga::create([
+            'nama_lengkap' => 'Dwi purnomo ',
+            'alamat' => 'Jl.amir  marsiah ',
+            'rt' => '003',
+            'rw' => '008',
+        ]);
+
+        $this->admin();
+
+        $csv = $this->header()."\r\n"
+            ."2026-04-14 21:43:42;Dwi purnomo;Jl.amir marsiah;1 KK;4 ORANG;SD;Tidak Ada;"
+            ."400 - 700 Ribu;< 400 Ribu;Sewa < 1 Juta;Sumur Milik Sendiri;Listrik 450 watt;"
+            ."Sepeda Motor 1 Buah, dalam Kondisi Baik;3\r\n";
+
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('data_warga.csv', $csv);
+
+        $this->postJson('/api/admin/pengajuan/import', ['file' => $file])
+            ->assertOk()
+            ->assertJsonPath('banyak_import', 0)
+            ->assertJsonPath('banyak_skip', 1);
+
+        $this->assertSame(1, Warga::count(), 'Baris identik tidak boleh digandakan meski spasi berbeda.');
+    }
+
+    public function test_pembanding_norm_setara_dengan_normalisasi_sql(): void
+    {
+        $importer = new \App\Services\CsvImporter;
+
+        // Spasi ekor, huruf besar, dan spasi beruntun harus jadi bentuk yang sama.
+        foreach (['Dwi purnomo ', 'DWI PURNOMO', "Dwi\tPurnomo", '  Dwi  purnomo  '] as $varian) {
+            $this->assertSame('dwi purnomo', $importer->pembandingNorm($varian));
+        }
+
+        // Alamat yang isinya berbeda memang tidak boleh dianggap sama.
+        $this->assertNotSame(
+            $importer->pembandingNorm('Jl.amir marsiah'),
+            $importer->pembandingNorm('Jl.amir marsiah no.85')
+        );
+    }
+
+    public function test_alamat_kanonik_membuang_penanda_wilayah_dan_tanda_baca(): void
+    {
+        $importer = new \App\Services\CsvImporter;
+
+        // Penanda RT/RW di dalam teks alamat bukan bagian dari alamatnya.
+        $this->assertSame('jl meruyung', $importer->alamatKanonik('JL.Meruyung rt01/08'));
+        $this->assertSame('jl meruyung limo', $importer->alamatKanonik('Jl. meruyung limo '));
+        // "Rw.08/03" dibuang, nomor rumah dipertahankan.
+        $this->assertSame('jl amirmarsiah no 65', $importer->alamatKanonik('Jl.Amirmarsiah Rw.08/03 no.65'));
+
+        // Nomor rumah dipertahankan — itu yang membedakan dua rumah.
+        $this->assertSame('jl meruyung limo no 24', $importer->alamatKanonik('Jl. meruyung limo no 24 rt 1 rw 8'));
+        $this->assertSame('jl h amir marsiah kel meruyung kec limo kota depok',
+            $importer->alamatKanonik('Jl.H. Amir Marsiah Rt 03/08 Kel.Meruyung,Kec.Limo Kota Depok'));
+    }
+
+    public function test_alamat_sama_hanya_untuk_perbedaan_penulisan(): void
+    {
+        $importer = new \App\Services\CsvImporter;
+
+        // Sama: alamat terpotong + nomor rumah, dan keterangan wilayah.
+        $this->assertTrue($importer->alamatSama('jl amir marsiah', 'jl amir marsiah no 85'));
+        $this->assertTrue($importer->alamatSama('jl h amir marsiah', 'jl h amir marsiah kel meruyung kec limo'));
+        $this->assertTrue($importer->alamatSama('jl meruyung limo', 'jl meruyung limo'));
+
+        // Beda: nomor rumah berbeda → rumah berbeda.
+        $this->assertFalse($importer->alamatSama('jl meruyung limo no 24', 'jl meruyung limo no 83'));
+        // Beda: nama jalan/daerah berbeda.
+        $this->assertFalse($importer->alamatSama('jl meruyung limo', 'jl meruyung limo baru'));
+        // Beda: bukan awalan satu sama lain.
+        $this->assertFalse($importer->alamatSama('jl musholah al mar', 'jl musholah al mardotilah'));
+    }
+
+    /**
+     * Simulasi produksi: dataset produksi berisi alamat terpotong & bertanda
+     * "rt 01/08", sedangkan CSV resmi memakai penulisan lengkap. Impor ulang
+     * CSV itu tidak boleh membuat baris baru untuk rumah yang sama.
+     */
+    public function test_impor_ulang_dataset_resmi_tidak_menggandakan_warga_yang_sudah_ada(): void
+    {
+        // Persis seperti produksi: satu rumah yang alamatnya terpotong.
+        Warga::create([
+            'nama_lengkap' => 'Kasidin',
+            'alamat' => 'Jl.H. Amir Marsiah ',
+            'rt' => '003',
+            'rw' => '008',
+        ]);
+        // Dan satu yang alamatnya hanya beda penanda wilayah di CSV.
+        Warga::create([
+            'nama_lengkap' => 'Siti Laeli Musarofah',
+            'alamat' => 'jl.Meruyung Raya ',
+            'rt' => '001',
+            'rw' => '008',
+        ]);
+
+        $this->admin();
+
+        $baris = fn (string $nama, string $alamat, string $rt) => "2026-04-14 21:43:42;{$nama};{$alamat};"
+            .'1 KK;4 ORANG;SD;Tidak Ada;400 - 700 Ribu;< 400 Ribu;Sewa < 1 Juta;Sumur Milik Sendiri;'
+            ."Listrik 450 watt;Sepeda Motor 1 Buah, dalam Kondisi Baik;{$rt}";
+
+        $csv = $this->header()."\r\n"
+            .$baris('Kasidin', 'Jl.H. Amir Marsiah Rt 03/08 Kel.Meruyung,Kec.Limo Kota Depok', '3')."\r\n"
+            .$baris('Siti Laeli Musarofah', 'jl.Meruyung Raya rt01/08', '1')."\r\n";
+
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('data_warga.csv', $csv);
+
+        $this->postJson('/api/admin/pengajuan/import', ['file' => $file])
+            ->assertOk()
+            ->assertJsonPath('banyak_import', 0)
+            ->assertJsonPath('banyak_skip', 2);
+
+        $this->assertSame(2, Warga::count(), 'Tidak boleh ada warga baru untuk rumah yang sudah tercatat.');
     }
 }
