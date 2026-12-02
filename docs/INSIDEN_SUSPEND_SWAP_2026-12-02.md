@@ -47,10 +47,15 @@ Kuota aktivasi ulang: 1x/hari, 3x/3 hari. Perbaikan harus selesai dalam
    swap aktif, lalu mencetak status nginx/php8.3-fpm/mysql. Kalau swapoff gagal
    (RAM penuh) skrip berhenti tanpa mengubah apa pun — kurangi beban dulu dan
    jalankan ulang di jatah aktivasi berikutnya.
-4. Domain: setelah suspend, entri **Domain** di panel ikut hilang — `:80`
-   membalas HTML "Domain belum terhubung ke VPS". Daftarkan ulang
-   `bansoshub.duckdns.org` (dan `bansoshub.kozow.com`) di detail VPS → Domain.
-   A record DuckDNS tidak perlu diubah.
+4. Domain: **cek dulu sebelum mendaftarkan ulang.** Pada insiden 2026-12-02
+   domain pulih sendiri begitu server hidup (`:80` → 301, `https://…/up` → 200);
+   entri panel hanya hilang selama masa suspend. Kalau setelah server aktif
+   `:80` masih membalas HTML "Domain belum terhubung ke VPS", baru daftarkan
+   ulang `bansoshub.duckdns.org` (dan `bansoshub.kozow.com`) di detail VPS →
+   Domain. A record DuckDNS tidak perlu diubah.
+
+Catatan hasil insiden: aktivasi ulang me-reboot VPS (`uptime` 0 min), MySQL
+butuh beberapa detik `activating` sebelum `active` — jangan panik, cek ulang.
 5. Verifikasi dari luar laptop, bukan dari server:
    `curl -sS https://bansoshub.duckdns.org/up` → 200 dan
    `openssl s_client -connect 31.59.119.233:443 -servername bansoshub.duckdns.org`
