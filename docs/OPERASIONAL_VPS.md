@@ -40,6 +40,9 @@ Gejala kalau salah satu hilang:
 ```
 503 Service Unavailable — No server is available to handle this request
    -> domain belum terdaftar di panel provider
+HTML gelap "Domain belum terhubung ke VPS" (HTTP 200)
+   -> entri domain di panel hilang; daftarkan ulang. Ini yang muncul setelah
+      suspend provider, lihat docs/INSIDEN_SUSPEND_SWAP_2026-12-02.md
 000 / connection refused
    -> DNS belum mengarah ke IP ini, atau TTL masih cache
 ```
@@ -141,7 +144,7 @@ bermasalah.
 ## Batasan yang perlu diingat
 
 - Kontrak VPS berakhir **22 Des 2026**; setelah itu domain dan sertifikat ikut mati.
-- RAM 1 GB (+2 GB swap). Jangan jalankan `composer install`, `artisan migrate`,
+- RAM 1 GB (+1 GB swap; ToS provider: swap tidak boleh melebihi RAM paket). Jangan jalankan `composer install`, `artisan migrate`,
   dan uji browser bersamaan; cek `free -m` dan `dmesg | grep -i killed` kalau 502.
 - DuckDNS gratis tanpa SLA. Kalau butuh URL yang layak masuk laporan PKL,
   domain `.my.id` berbayar murah bisa dipasang dengan langkah yang sama.

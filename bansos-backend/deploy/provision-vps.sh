@@ -36,12 +36,16 @@ if [ "$(id -u)" -ne 0 ]; then
   echo "Jalankan sebagai root: sudo bash $0"; exit 1
 fi
 
-# ── 1. Swap 2 GB ──────────────────────────────────────────────────────────
-log "1/8 Swap 2 GB (kritis untuk RAM 1 GB)"
+# ── 1. Swap ───────────────────────────────────────────────────────────────
+# Provider menangguhkan VPS yang swap-nya lebih besar dari RAM paket
+# (ToS vpsindonesia.co.id). RAM paket 1 GB -> swap maksimal 1 GB.
+SWAP_MB="${SWAP_MB:-1024}"
+log "1/8 Swap ${SWAP_MB} MB (batas ToS = RAM paket 1 GB)"
 if swapon --show | grep -q '/swapfile'; then
   warn "swap sudah ada, dilewati"
 else
-  fallocate -l 2G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=2048
+  fallocate -l "${SWAP_MB}M" /swapfile \
+    || dd if=/dev/zero of=/swapfile bs=1M count="$SWAP_MB" status=none
   chmod 600 /swapfile
   mkswap /swapfile
   swapon /swapfile
