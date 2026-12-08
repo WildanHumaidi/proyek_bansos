@@ -149,7 +149,7 @@ class WargaController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->galatServer($e, $request, 'getStatus');
         }
     }
 
@@ -232,7 +232,7 @@ class WargaController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->galatServer($e, $request, 'store');
         }
     }
 
@@ -296,7 +296,7 @@ class WargaController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->galatServer($e, $request, 'kirimPengajuan');
         }
     }
 }

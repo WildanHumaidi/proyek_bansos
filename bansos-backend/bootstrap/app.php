@@ -24,6 +24,16 @@ return Application::configure(basePath: dirname(__DIR__))
         // menghasilkan 401 JSON (ditangani renderer di bawah) — bukan redirect
         // ke route "login" yang tidak ada (RouteNotFoundException -> HTTP 500).
         $middleware->prependToGroup('api', ForceJsonResponse::class);
+
+        // R1 — jaring pengaman laju untuk seluruh grup api.
+        //
+        // Sebelumnya hanya sebagian rute yang punya throttle; GET /api/admin/pengajuan,
+        // /api/logs, /api/users, /api/rt/warga bisa dipanggil ribuan kali/menit
+        // dengan satu token sah. Batas ini per pengguna (lihat RateLimiter::for('api')
+        // di AppServiceProvider), cukup longgar untuk pemakaian wajar dashboard,
+        // tetapi memutus loop tak sengaja maupun penyalahgunaan. Rute berat tetap
+        // punya batas sendiri yang lebih ketat (saw/import/export/chat).
+        $middleware->throttleApi('api');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Endpoint API tanpa token harus balikin 401 JSON — bukan redirect ke

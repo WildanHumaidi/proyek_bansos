@@ -14,6 +14,8 @@ export const unduhLaporanSaw = async (format = 'csv') => {
   const r = await axios.get(`${API}/saw/report/export?format=${format}`, {
     headers: { Authorization: `Bearer ${token}` },
     responseType: 'blob',
+    // Hitung ulang seluruh matriks bisa lebih lama dari batas bawaan 15 detik.
+    timeout: 60000,
   });
 
   const url = URL.createObjectURL(new Blob([r.data]));

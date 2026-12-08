@@ -41,6 +41,15 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function daftarkanRateLimiter(): void
     {
+        // R1 — jaring pengaman untuk seluruh grup api (dipasang lewat
+        // $middleware->throttleApi('api') di bootstrap/app.php). Batasnya per
+        // pengguna dan sengaja longgar: dashboard sah memang memanggil banyak
+        // endpoint saat buka halaman. Tujuannya menghentikan loop tak sengaja
+        // dan penyalahgunaan token, bukan membatasi pemakaian wajar.
+        RateLimiter::for('api', function (Request $request) {
+            return Limit::perMinute(120)->by($this->kunciPengguna($request));
+        });
+
         RateLimiter::for('saw', function (Request $request) {
             return Limit::perMinute(60)->by($this->kunciPengguna($request));
         });

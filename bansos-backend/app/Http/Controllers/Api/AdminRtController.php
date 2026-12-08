@@ -126,7 +126,7 @@ class AdminRtController extends Controller
 
             return response()->json(['success' => true, 'data' => $data]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->galatServer($e, $request, 'getWargaWilayah');
         }
     }
 
@@ -195,7 +195,7 @@ class AdminRtController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->galatServer($e, $request, 'storeUser');
         }
     }
 
@@ -249,7 +249,7 @@ class AdminRtController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->galatServer($e, $request, 'updateUser');
         }
     }
 
@@ -278,7 +278,7 @@ class AdminRtController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->galatServer($e, null, 'deleteUser');
         }
     }
 
@@ -360,7 +360,7 @@ class AdminRtController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->galatServer($e, $request, 'getDaftarPengajuan');
         }
     }
 
@@ -446,7 +446,7 @@ class AdminRtController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->galatServer($e, $request, 'ubahStatusPengajuan');
         }
     }
 
@@ -535,7 +535,7 @@ class AdminRtController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->galatServer($e, $request, 'updateKuesioner');
         }
     }
 
@@ -555,7 +555,7 @@ class AdminRtController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->galatServer($e, null, 'destroyPengajuan');
         }
     }
 
@@ -659,10 +659,7 @@ class AdminRtController extends Controller
                 ],
             ], 422);
         } catch (\Throwable $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Import gagal: '.$e->getMessage(),
-            ], 500);
+            return $this->galatServer($e, $request, 'importCsv');
         }
     }
 
