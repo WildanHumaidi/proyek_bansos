@@ -31,11 +31,15 @@ import '../landing/kartu.css';
    Warna dan logo TIDAK berubah.
    ─────────────────────────────────────────────────────────────────────────── */
 
+/* Setiap butir di sini harus benar terhadap sistem, bukan sekadar enak dibaca.
+   Sumber: KriteriaSeeder (10 kriteria, bobot 10 semua) dan SawCalculator
+   (hanya pengajuan berstatus disetujui yang dihitung). */
 const PITA = [
-  'Sepuluh kriteria sama untuk semua',
-  'Dihitung dengan metode SAW',
-  'Status bisa dipantau dari HP',
-  'Tanpa bolak-balik ke Ketua RT',
+  '10 kriteria, bobot sama untuk semua warga',
+  'Tiap kriteria 4 tingkat jawaban',
+  'Peringkat dihitung dengan metode SAW',
+  'Hanya pengajuan yang disetujui RT yang dihitung',
+  'Status pengajuan bisa dipantau dari HP',
   'Gratis',
 ];
 
@@ -48,10 +52,48 @@ const GALERI = [
   { id: 'dokumen', judul: 'Dokumen diserahkan', Gambar: GaleriDokumen },
 ];
 
+/* Tiga kartu ini menjawab tiga hal yang benar-benar dilakukan sistem:
+   1. kuesioner 10 kriteria diisi warga sendiri;
+   2. semua warga dinilai dengan kriteria & bobot yang sama — nilainya tentu
+      berbeda, itu justru inti penilaian;
+   3. hasil dihitung setelah RT menyetujui, lalu bisa dipantau. */
 const KARTU = [
-  { Gambar: GambarFormulir, judul: 'Daftar mandiri', isi: 'Isi sendiri dari HP.' },
-  { Gambar: GambarTimbangan, judul: 'Nilai yang sama', isi: 'Kriteria identik tiap warga.' },
-  { Gambar: GambarLiniMasa, judul: 'Pantau status', isi: 'Lihat prosesnya kapan saja.' },
+  {
+    Gambar: GambarFormulir,
+    judul: 'Isi 10 kriteria',
+    isi: 'Empat pilihan jawaban tiap kriteria, dari HP sendiri.',
+  },
+  {
+    Gambar: GambarTimbangan,
+    judul: 'Bobot sama, nilai beda',
+    isi: 'Semua warga ditimbang dengan kriteria dan bobot yang sama. Nilainya mengikuti jawaban masing-masing.',
+  },
+  {
+    Gambar: GambarLiniMasa,
+    judul: 'Hitung setelah disetujui',
+    isi: 'Ketua RT memeriksa dulu. Yang disetujui baru masuk peringkat SAW.',
+  },
+];
+
+/* ─── Sepuluh kriteria: disalin persis dari database/seeders/KriteriaSeeder.php ──
+   Jangan menambah, mengurangi, atau mengubah urutannya di sini tanpa mengubah
+   seeder. Halaman publik yang menyebut kriteria berbeda dari yang dipakai
+   sistem adalah kebohongan yang paling mudah terbongkar oleh warga.
+
+   Arah penilaian (benefit/cost) SENGAJA tidak ditampilkan: kalau warga tahu
+   kriteria mana yang makin besar makin menguntungkan, jawabannya bisa diatur
+   supaya skornya maksimal. Arah itu tetap terlihat staf di menu Kelola Kriteria. */
+const KRITERIA = [
+  'Jumlah KK dalam 1 Rumah',
+  'Jumlah Anggota Keluarga dalam 1 Rumah',
+  'Pendidikan Kepala Keluarga (KK)',
+  'Jumlah Anggota Keluarga Masih Sekolah',
+  'Pengeluaran Satu Jiwa dalam Keluarga Perbulan',
+  'Penghasilan Satu Jiwa dalam Keluarga Perbulan',
+  'Status Kepemilikan Rumah',
+  'Sumber Air Bersih',
+  'Penerangan Rumah',
+  'Transportasi',
 ];
 
 const FAQ = [
@@ -254,11 +296,14 @@ export default function LandingPage() {
 
         <div className="lp-wrap lp-hero__isi">
           <h1 className="lp-hero__judul">
-            Bansos tanpa{' '}
+            Ajukan bansos{' '}
             <br />
-            bolak-balik.
+            dari rumah.
           </h1>
-          <p className="lp-hero__sub">Daftar dari HP. Selesai dalam lima menit.</p>
+          <p className="lp-hero__sub">
+            Isi kuesioner dari HP, lalu pantau hasilnya. Tidak perlu bolak-balik
+            menanyakan status ke Ketua RT.
+          </p>
           <div className="lp-hero__aksi">
             <button
               className="lp-btn lp-btn--utama lp-btn--besar"
@@ -331,6 +376,30 @@ export default function LandingPage() {
               </div>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* ── KRITERIA: yang benar-benar dipakai sistem ──
+          Daftar ini sengaja hadir sebagai teks biasa, bukan gambar: ia rujukan,
+          bukan hiasan. Warga berhak tahu persis apa yang dinilai. */}
+      <section className="lp-krit" aria-labelledby="judul-kriteria">
+        <div className="lp-wrap">
+          <h2 className="lp-krit__judul" id="judul-kriteria">
+            Yang dinilai dari pengajuan Anda
+          </h2>
+          <p className="lp-krit__ket">
+            Sepuluh kriteria, semuanya berbobot sama. Tiap kriteria punya empat tingkat jawaban.
+          </p>
+          <ol className="lp-krit__daftar">
+            {KRITERIA.map((k, i) => (
+              <li key={k}>
+                <span className="lp-krit__no" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="lp-krit__nama">{k}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

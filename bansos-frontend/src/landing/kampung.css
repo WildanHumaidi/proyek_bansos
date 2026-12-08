@@ -321,9 +321,9 @@
 /* Satu baris penjelas. Satu. */
 .lp-hero__sub {
   margin: 0;
-  max-width: 34ch;
+  max-width: 38ch;
   font-size: var(--lp-t-lg);
-  line-height: 1.35;
+  line-height: 1.45;
   color: var(--lp-ink-2);
 }
 
@@ -365,10 +365,13 @@
 }
 
 .lp-angka__label {
-  font-size: var(--lp-t-sm);
-  color: var(--lp-ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  /* Label ini menjelaskan angka di atasnya; ia bagian dari pemahaman, bukan
+     hiasan. Huruf besar berspasi lebar justru memperlambat baca, jadi turun
+     ke kalimat biasa dengan ukuran yang layak. */
+  font-size: var(--lp-t-base);
+  color: var(--lp-ink-2);
+  line-height: 1.35;
+  max-width: 22ch;
 }
 
 /* ── Pita bergerak: satu-satunya elemen yang terus bergerak sendiri ──────── */
@@ -504,16 +507,21 @@
   margin: 0;
   font-family: var(--lp-display);
   font-weight: 700;
-  font-size: var(--lp-t-lg);
-  line-height: 1.15;
+  /* 21px: cukup tegas sebagai judul kartu tanpa menyaingi judul bagian.
+     Sebelumnya sempat 36px dan hierarkinya jadi kacau. */
+  font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.45rem);
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
 .lp-kartu__isi {
   margin: 0;
-  font-size: var(--lp-t-sm);
-  color: var(--lp-ink-3);
-  line-height: 1.45;
+  /* Sebelumnya 13.1px abu-abu: lolos ambang kontras, tapi terlalu kecil untuk
+     dibaca cepat di HP. Isi kartu adalah kalimat yang menjelaskan sistem —
+     ia harus terbaca, bukan sekadar ada. */
+  font-size: var(--lp-t-base);
+  color: var(--lp-ink-2);
+  line-height: 1.5;
 }
 
 /* ── Penutup: aurora besar + satu ajakan ─────────────────────────────────── */
@@ -632,6 +640,8 @@
   padding: 0 0 1rem;
   color: var(--lp-ink-2);
   max-width: 62ch;
+  font-size: var(--lp-t-base);
+  line-height: 1.55;
 }
 
 /* ── Kaki ────────────────────────────────────────────────────────────────── */
@@ -752,4 +762,99 @@
   .lp-nav__aksi .lp-btn--polos {
     display: none;
   }
+}
+
+
+/* ── Sepuluh kriteria ───────────────────────────────────────────────────────
+   Rujukan, bukan hiasan: teks biasa yang harus terbaca, dengan angka di margin
+   seperti daftar bernomor. Sengaja tanpa kartu — daftar ini dibaca, bukan
+   dipandang. */
+
+.lp-krit {
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+  background: var(--lp-canvas);
+  border-top: 1px solid rgba(11, 18, 32, 0.07);
+}
+
+.lp-krit__judul {
+  margin: 0 0 0.4rem;
+  font-family: var(--lp-display);
+  font-weight: 800;
+  font-size: var(--lp-t-xl);
+  letter-spacing: -0.025em;
+}
+
+.lp-krit__ket {
+  margin: 0 0 clamp(1.25rem, 3vw, 1.75rem);
+  color: var(--lp-ink-2);
+  font-size: var(--lp-t-base);
+  max-width: 52ch;
+}
+
+.lp-krit__daftar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Lebar dinaikkan dari 48rem ke 64rem: sebelumnya 40% lebar halaman terbuang
+     dan nama kriteria yang panjang terpaksa membungkus. */
+  max-width: 64rem;
+}
+
+/* Dua kolom di layar lebar. Pasangan dibaca menurun per kolom (01-05 kiri,
+   06-10 kanan), jadi nomornya yang menjaga urutan tetap jelas. */
+@media (min-width: 900px) {
+  .lp-krit__daftar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+  }
+}
+
+.lp-krit__daftar li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0 0.75rem;
+  align-items: start;
+  padding-block: 0.7rem;
+  /* Garis pemisah dinaikkan kontrasnya: sebelumnya nyaris tak terlihat
+     sehingga tidak bisa dipakai sebagai alat bantu pindai. */
+  border-top: 1px solid rgba(11, 18, 32, 0.16);
+}
+
+.lp-krit__no {
+  /* Nomor adalah data, bukan hiasan: 15px, tabular, dan cukup gelap. */
+  font-size: var(--lp-t-base);
+  color: var(--lp-ink-2);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.lp-krit__nama {
+  font-size: var(--lp-t-md);
+  color: var(--lp-ink);
+  line-height: 1.5;
+}
+
+
+
+/* ── Bagian di luar layar tidak di-paint ────────────────────────────────────
+   Halaman ini panjang (sekitar 3.400px) dan sebagian besar isinya statis.
+   Tanpa ini, browser tetap menyiapkan seluruh halaman saat digulir; setelah
+   bagian kriteria ditambahkan, scroll turun dari 60fps ke 38fps. Dengan
+   `content-visibility: auto`, bagian yang belum terlihat dilewati sampai
+   mendekati viewport.
+
+   `contain-intrinsic-size` memberi tinggi perkiraan supaya scrollbar tidak
+   melompat saat bagian itu mulai dirender — tanpa nilai ini, halaman terasa
+   "menarik" ketika digulir cepat. */
+.lp-angka,
+.lp-krit,
+.lp-ritme,
+.lp-galeri,
+.lp-tutup,
+.lp-faq {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
 }
