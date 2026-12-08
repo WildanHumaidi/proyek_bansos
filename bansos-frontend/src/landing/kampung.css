@@ -858,3 +858,11 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 620px;
 }
+
+/* Bobot per kriteria: hanya tampil bila bobot tidak seragam. Ukurannya lebih
+   kecil dan lebih redup supaya tidak bersaing dengan nama kriteria. */
+.lp-krit__bobot {
+  color: var(--lp-ink-3);
+  font-size: var(--lp-t-sm);
+  white-space: nowrap;
+}

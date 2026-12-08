@@ -25,6 +25,10 @@ use Illuminate\Support\Facades\Route;
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:60,1');
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 
+// Daftar kriteria untuk landing page. Publik karena pengunjung belum punya
+// token; isinya sengaja terbatas pada nama & bobot (tanpa arah benefit/cost).
+Route::get('/kriteria-publik', [KriteriaController::class, 'publik'])->middleware('throttle:60,1');
+
 // ── WAJIB LOGIN ───────────────────────────────────────────────────────────
 Route::middleware('auth:sanctum')->group(function () {
 

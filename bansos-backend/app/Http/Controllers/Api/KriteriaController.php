@@ -24,6 +24,45 @@ class KriteriaController extends Controller
     }
 
     /**
+     * GET /api/kriteria-publik
+     *
+     * Daftar kriteria untuk halaman publik (landing page), tanpa autentikasi.
+     *
+     * Kenapa terpisah dari index(): index() dipakai staf dan mengembalikan
+     * seluruh kolom termasuk `tipe` (benefit/cost). Arah penilaian SENGAJA tidak
+     * boleh tampil di halaman publik: kalau warga tahu kriteria mana yang makin
+     * besar makin menguntungkan, jawabannya bisa diatur supaya skornya maksimal.
+     * Endpoint ini hanya membuka nama, bobot, dan jumlah sub-kriteria — cukup
+     * untuk menampilkan daftar yang selalu sinkron dengan database, tanpa
+     * membocorkan arah penilaian.
+     *
+     * Tanpa angka warga, tanpa data pribadi: aman untuk publik.
+     */
+    public function publik()
+    {
+        $kriteria = Kriteria::withCount('subKriteria')
+            ->orderBy('id_kriteria', 'asc')
+            ->get(['id_kriteria', 'nama_kriteria', 'bobot']);
+
+        return response()->json([
+            'success' => true,
+            'data' => $kriteria->map(fn ($k) => [
+                'id' => $k->id_kriteria,
+                'nama' => $k->nama_kriteria,
+                'bobot' => $k->bobot,
+                'jumlah_pilihan' => $k->sub_kriteria_count,
+            ]),
+            'meta' => [
+                'jumlah_kriteria' => $kriteria->count(),
+                // Semua bobot sama? Dipakai halaman untuk memilih kalimat yang
+                // benar: "bobot sama" vs menyebutkan bobot per kriteria.
+                'bobot_seragam' => $kriteria->pluck('bobot')->unique()->count() === 1,
+                'total_bobot' => $kriteria->sum('bobot'),
+            ],
+        ]);
+    }
+
+    /**
      * PUT /api/admin/kriteria/{id}
      * Update nama, tipe, dan bobot kriteria.
      *

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { getUser } from '../lib/api';
+import { API, getUser } from '../lib/api';
 import Aurora from '../components/Aurora';
 import CountUp from '../components/CountUp';
 import { pakaiAurora } from '../components/pakaiAurora';
@@ -75,26 +75,20 @@ const KARTU = [
   },
 ];
 
-/* ─── Sepuluh kriteria: disalin persis dari database/seeders/KriteriaSeeder.php ──
-   Jangan menambah, mengurangi, atau mengubah urutannya di sini tanpa mengubah
-   seeder. Halaman publik yang menyebut kriteria berbeda dari yang dipakai
-   sistem adalah kebohongan yang paling mudah terbongkar oleh warga.
+/* ─── Kriteria: DITARIK DARI API, bukan disalin ──────────────────────────────
+   Daftar kriteria hidup di database dan bisa diubah admin lewat menu Kelola
+   Kriteria. Menyalinnya ke sini berarti halaman publik akan berbohong begitu
+   ada perubahan — perlahan, tanpa ada yang sadar. Jadi halaman ini membaca
+   `GET /api/kriteria-publik` (publik, tanpa token) yang hanya membuka nama,
+   bobot, dan jumlah pilihan.
 
-   Arah penilaian (benefit/cost) SENGAJA tidak ditampilkan: kalau warga tahu
-   kriteria mana yang makin besar makin menguntungkan, jawabannya bisa diatur
-   supaya skornya maksimal. Arah itu tetap terlihat staf di menu Kelola Kriteria. */
-const KRITERIA = [
-  'Jumlah KK dalam 1 Rumah',
-  'Jumlah Anggota Keluarga dalam 1 Rumah',
-  'Pendidikan Kepala Keluarga (KK)',
-  'Jumlah Anggota Keluarga Masih Sekolah',
-  'Pengeluaran Satu Jiwa dalam Keluarga Perbulan',
-  'Penghasilan Satu Jiwa dalam Keluarga Perbulan',
-  'Status Kepemilikan Rumah',
-  'Sumber Air Bersih',
-  'Penerangan Rumah',
-  'Transportasi',
-];
+   Arah penilaian (benefit/cost) tetap tidak pernah dikirim ke publik: kalau
+   warga tahu kriteria mana yang makin besar makin menguntungkan, jawabannya
+   bisa diatur supaya skornya maksimal.
+
+   Bila API tidak terjangkau, daftar dibiarkan kosong dan bagiannya
+   disembunyikan — lebih baik tidak menampilkan apa pun daripada menampilkan
+   daftar basi yang tidak lagi cocok dengan sistem. */
 
 const FAQ = [
   {
@@ -117,6 +111,37 @@ export default function LandingPage() {
   const heroRef = useRef(null);
   const [padat, setPadat] = useState(false);
   const [aurora] = useState(pakaiAurora);
+  /* Kriteria dari server. `null` = belum dimuat, `[]` = gagal/kosong (bagian
+     disembunyikan). */
+  const [kriteria, setKriteria] = useState(null);
+  const [metaKriteria, setMetaKriteria] = useState(null);
+
+  /* Tarik daftar kriteria sekali saat halaman dibuka. Sengaja tanpa state
+     "memuat" yang berkedip: bagian ini ada di bawah lipatan, jadi pengguna
+     hampir tidak pernah melihatnya dalam keadaan kosong. */
+  useEffect(() => {
+    let batal = false;
+    const ambil = async () => {
+      try {
+        const r = await fetch(`${API}/kriteria-publik`, {
+          headers: { Accept: 'application/json' },
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const j = await r.json();
+        if (batal) return;
+        setKriteria(Array.isArray(j?.data) ? j.data : []);
+        setMetaKriteria(j?.meta || null);
+      } catch {
+        // Gagal: jangan tampilkan daftar kosong yang menyesatkan, sembunyikan
+        // bagiannya (lihat render di bawah).
+        if (!batal) setKriteria([]);
+      }
+    };
+    ambil();
+    return () => {
+      batal = true;
+    };
+  }, []);
 
   /* Navigasi mengambang baru memakai latar setelah hero terlewati. */
   useEffect(() => {
@@ -382,26 +407,41 @@ export default function LandingPage() {
       {/* ── KRITERIA: yang benar-benar dipakai sistem ──
           Daftar ini sengaja hadir sebagai teks biasa, bukan gambar: ia rujukan,
           bukan hiasan. Warga berhak tahu persis apa yang dinilai. */}
-      <section className="lp-krit" aria-labelledby="judul-kriteria">
-        <div className="lp-wrap">
-          <h2 className="lp-krit__judul" id="judul-kriteria">
-            Yang dinilai dari pengajuan Anda
-          </h2>
-          <p className="lp-krit__ket">
-            Sepuluh kriteria, semuanya berbobot sama. Tiap kriteria punya empat tingkat jawaban.
-          </p>
-          <ol className="lp-krit__daftar">
-            {KRITERIA.map((k, i) => (
-              <li key={k}>
-                <span className="lp-krit__no" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="lp-krit__nama">{k}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      {kriteria && kriteria.length > 0 && (
+        <section className="lp-krit" aria-labelledby="judul-kriteria">
+          <div className="lp-wrap">
+            <h2 className="lp-krit__judul" id="judul-kriteria">
+              Yang dinilai dari pengajuan Anda
+            </h2>
+            <p className="lp-krit__ket">
+              {/* Kalimatnya mengikuti data, bukan dihardcode: kalau admin nanti
+                  mengubah bobot sehingga tidak lagi seragam, halaman ini tidak
+                  berbohong. */}
+              {metaKriteria?.bobot_seragam
+                ? `${kriteria.length} kriteria, semuanya berbobot sama. Tiap kriteria punya empat tingkat jawaban.`
+                : `${kriteria.length} kriteria dengan bobot berbeda. Tiap kriteria punya beberapa tingkat jawaban.`}
+            </p>
+            <ol className="lp-krit__daftar">
+              {kriteria.map((k, i) => (
+                <li key={k.id ?? k.nama}>
+                  <span className="lp-krit__no" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="lp-krit__nama">
+                    {k.nama}
+                    {/* Bobot hanya dicetak bila memang tidak seragam; kalau semua
+                        sama, "bobot seragam" di atas sudah cukup dan angka 10
+                        sepuluh kali hanya menambah derau. */}
+                    {metaKriteria && !metaKriteria.bobot_seragam && (
+                      <span className="lp-krit__bobot"> · bobot {k.bobot}</span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
       {/* ── GALERI: lima gambar lebar bergeser sendiri ──
           aria-label memberi tahu pembaca layar bahwa ini deretan gambar; tiap
