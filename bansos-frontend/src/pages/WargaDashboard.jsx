@@ -111,30 +111,33 @@ const fmtDate = (s) =>
 
 /* ─── Design Bootstrap ───────────────────────────────────────────────────── */
 const CSS = `
+  /* Token warna & jarak datang dari design.css (:root). Nilai fallback tidak
+     ditulis di sini: satu sumber kebenaran, supaya mengubah biru aksen cukup
+     di satu tempat. */
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { font-family: 'Plus Jakarta Sans', sans-serif; background: #F0F6FF; color: #0f172a; -webkit-font-smoothing: antialiased; }
-  ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-thumb { background: #a9c7f0; border-radius: 6px; }
+  html, body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bh-canvas); color: var(--bh-ink); -webkit-font-smoothing: antialiased; }
+  ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-thumb { background: var(--bh-line-strong); border-radius: 6px; }
   .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; font-style: normal; display: inline-block; line-height: 1; text-transform: none; letter-spacing: normal; white-space: nowrap; }
 
-  .nav-tab { background: none; border: none; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 600; padding: 12px 20px; color: #374151; border-bottom: 2px solid transparent; transition: .15s; white-space: nowrap; }
-  .nav-tab:hover { color: #0b3fa8; }
-  .nav-tab.active { color: #0b3fa8; border-bottom-color: #0b3fa8; }
+  .nav-tab { background: none; border: none; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; font-size: var(--bh-t-sm); font-weight: 600; padding: 12px 20px; color: var(--bh-ink-2); border-bottom: 2px solid transparent; transition: .15s; white-space: nowrap; }
+  .nav-tab:hover { color: var(--bh-accent); }
+  .nav-tab.active { color: var(--bh-accent); border-bottom-color: var(--bh-accent); }
 
-  .inp-field { width: 100%; padding: 11px 14px; border-radius: 9px; border: 1.5px solid #a9c7f0; background: #FAFCFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; color: #0f172a; outline: none; transition: .15s; }
-  .inp-field:focus { border-color: #0b3fa8; background: #fff; box-shadow: 0 0 0 3px rgba(26,86,219,.08); }
+  .inp-field { width: 100%; padding: 11px 14px; border-radius: var(--bh-r-control); border: 1.5px solid var(--bh-line-strong); background: var(--bh-paper); font-family: 'Plus Jakarta Sans', sans-serif; font-size: var(--bh-t-sm); color: var(--bh-ink); outline: none; transition: .15s; }
+  .inp-field:focus { border-color: var(--bh-accent); background: #fff; box-shadow: 0 0 0 3px rgba(26,86,219,.08); }
 
-  .opt-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1.5px solid #DBEAFE; border-radius: 9px; cursor: pointer; transition: .12s; background: #fff; }
-  .opt-card:hover { border-color: #93c5fd; background: #F0F6FF; }
-  .opt-card.sel { border-color: #0b3fa8; background: #EBF3FF; }
+  .opt-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1.5px solid var(--bh-line); border-radius: var(--bh-r-control); cursor: pointer; transition: .12s; background: #fff; }
+  .opt-card:hover { border-color: var(--bh-line-strong); background: var(--bh-canvas); }
+  .opt-card.sel { border-color: var(--bh-accent); background: var(--bh-accent-soft); }
 
-  .btn-blue { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 22px; background: #0b3fa8; color: #fff; border: none; border-radius: 9px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; transition: .15s; }
-  .btn-blue:hover:not(:disabled) { background: #0b3fa8; }
+  .btn-blue { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 22px; background: var(--bh-accent); color: #fff; border: none; border-radius: var(--bh-r-control); font-family: 'Plus Jakarta Sans', sans-serif; font-size: var(--bh-t-sm); font-weight: 700; cursor: pointer; transition: .15s; }
+  .btn-blue:hover:not(:disabled) { background: var(--bh-accent); }
   .btn-blue:disabled { opacity: .6; cursor: not-allowed; }
 
-  .btn-ghost { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; background: #fff; color: #374151; border: 1.5px solid #a9c7f0; border-radius: 9px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s; }
-  .btn-ghost:hover { background: #EBF3FF; border-color: #93C5FD; color: #0b3fa8; }
+  .btn-ghost { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; background: #fff; color: var(--bh-ink-2); border: 1.5px solid var(--bh-line-strong); border-radius: var(--bh-r-control); font-family: 'Plus Jakarta Sans', sans-serif; font-size: var(--bh-t-sm); font-weight: 600; cursor: pointer; transition: .15s; }
+  .btn-ghost:hover { background: var(--bh-accent-soft); border-color: var(--bh-line-strong); color: var(--bh-accent); }
 
-  .card { background: #fff; border-radius: 14px; border: 1px solid #DBEAFE; }
+  .card { background: #fff; border-radius: var(--bh-r-card); border: 1px solid var(--bh-line); }
 
   @keyframes fadeUp  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes spin    { to { transform: rotate(360deg); } }
@@ -158,11 +161,19 @@ const CSS = `
     .warga-user-chip { grid-column: 3; grid-row: 1; padding: 0 !important; gap: 6px; }
     .warga-user-chip > div:first-child { padding: 4px 8px !important; gap: 7px; }
     .warga-tabs { grid-column: 1 / -1; grid-row: 2; width: 100%; height: auto; overflow-x: auto; margin-top: 0; padding-bottom: 2px; }
-    .warga-tabs .nav-tab { padding: 10px 14px; font-size: 13px; }
+    .warga-tabs .nav-tab { padding: 10px 14px; font-size: var(--bh-t-sm); }
     /* Nama bisa dipotong elipsis; label "Keluar" disembunyikan supaya muat. */
     .warga-user-name .nama { font-size: 12px !important; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .warga-user-name .sub { display: none; }
-    .warga-user-chip button { padding: 7px 9px !important; }
+    /* Tombol ikon di chip harus tetap 44px di HP: aturan file ini sendiri
+       menetapkan lantai target sentuh 44px untuk warga, dan versi sebelumnya
+       hanya menghasilkan 31px. Padding vertikal dikurangi, tinggi minimum
+       ditegakkan. */
+    .warga-user-chip button {
+      padding: 4px 9px !important;
+      min-height: 44px !important;
+      min-width: 44px !important;
+    }
     .warga-logout-text { display: none; }
     .warga-hero { grid-template-columns: 1fr !important; }
     .warga-hero-side { padding: 20px 24px !important; }
@@ -685,7 +696,7 @@ export default function WargaDashboard() {
                 padding: '7px 14px',
                 background: '#fff',
                 color: '#374151',
-                border: '1.5px solid #a9c7f0',
+                border: '1.5px solid #72879f',
                 borderRadius: 8,
                 fontSize: 12.5,
                 fontWeight: 600,
@@ -718,7 +729,7 @@ export default function WargaDashboard() {
                 padding: '7px 14px',
                 background: '#fff',
                 color: '#374151',
-                border: '1.5px solid #a9c7f0',
+                border: '1.5px solid #72879f',
                 borderRadius: 8,
                 fontSize: 12.5,
                 fontWeight: 600,
@@ -1141,7 +1152,7 @@ export default function WargaDashboard() {
 
               <div
                 className="card"
-                style={{ padding: '22px 24px', background: '#EBF3FF', border: '1px solid #a9c7f0' }}
+                style={{ padding: '22px 24px', background: '#EBF3FF', border: '1px solid #72879f' }}
               >
                 <div
                   style={{
@@ -1479,7 +1490,7 @@ export default function WargaDashboard() {
                                   width: 16,
                                   height: 16,
                                   borderRadius: '50%',
-                                  border: `2px solid ${jawaban[q.id] === opt ? '#0b3fa8' : '#a9c7f0'}`,
+                                  border: `2px solid ${jawaban[q.id] === opt ? '#0b3fa8' : '#72879f'}`,
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',

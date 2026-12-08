@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { getUser } from '../lib/api';
 import useScrollCraft from '../landing/useScrollCraft';
+import Aurora from '../components/Aurora';
+import { pakaiAurora } from '../components/pakaiAurora';
 import {
   IconArrow,
   IconCheck,
@@ -86,6 +88,10 @@ export default function LandingPage() {
   const pageRef = useRef(null);
   const stepRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
+  /* Aurora hanya untuk section penutup, dan hanya kalau perangkatnya sanggup.
+     Nilai dihitung sekali saat render pertama: memeriksa WebGL adalah fungsi
+     murni dari lingkungan, bukan sesuatu yang perlu dipantau tiap render. */
+  const [aurora] = useState(pakaiAurora);
 
   useScrollCraft(pageRef);
 
@@ -398,6 +404,25 @@ export default function LandingPage() {
 
       {/* ── PENUTUP ── */}
       <section className="ld-close">
+        {aurora && (
+          <div className="ld-close__aurora" aria-hidden="true">
+            <Aurora
+              colorStops={['#93c5fd', '#2563eb', '#062b6e']}
+              amplitude={1}
+              blend={0.55}
+              speed={0.45}
+              height={0.7}
+              glow={0.9}
+              brightness={1.1}
+              layers={2}
+              direction="bottom"
+              mouseInteraction={false}
+              intro={false}
+              opacity={1}
+            />
+          </div>
+        )}
+        <div className="ld-close__scrim" aria-hidden="true" />
         <div className="ld-wrap">
           <div className="ld-close__inner">
             <h2 className="ld-display ld-display--lg ld-close__title">Siap mendaftar sekarang?</h2>

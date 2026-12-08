@@ -1,0 +1,153 @@
+/* ─── Panel Merek (dipakai Login & Register) ─────────────────────────────────
+   Satu tempat untuk latar biru, logo, wordmark, dan tipografi panel kiri.
+   Warna dipertahankan persis seperti versi sebelumnya: gradien #0C2D6B →
+   #0b3fa8 → #1D4ED8, wordmark BANSOS putih + HUB biru muda.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.pm-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--bh-s-7);
+  padding: clamp(28px, 4.5vw, 60px);
+  overflow: hidden;
+  color: #fff;
+  isolation: isolate;
+  background: linear-gradient(155deg, #0c2d6b 0%, #0b3fa8 60%, #1d4ed8 100%);
+}
+
+/* Aurora di bawah konten. Titik warnanya sengaja lebih terang dari dasar panel:
+   kalau memakai biru setara latar, hasilnya tidak terlihat sama sekali. */
+.pm-panel__aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.95;
+}
+
+/* Lapisan gelap hanya di paruh bawah, tempat teks panjang dan footer berada.
+   Di paruh atas dibiarkan tipis supaya aurora terlihat. */
+.pm-panel__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 45, 107, 0.1) 0%,
+    rgba(12, 45, 107, 0.35) 42%,
+    rgba(9, 32, 78, 0.75) 100%
+  );
+}
+
+.pm-panel__atas {
+  display: flex;
+  align-items: center;
+  gap: var(--bh-s-3);
+}
+.pm-panel__mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  /* 18% putih + garis 45% membuat badge terbaca sebagai bentuk terpisah.
+     Dengan 12% / 22% (nilai lama) badge menyatu dengan latar. */
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+.pm-panel__nama {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.pm-panel__peran {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 2px;
+}
+
+.pm-panel__isi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bh-s-4);
+  max-width: 46ch;
+}
+.pm-panel__judul {
+  font-family: var(--bh-font-display);
+  font-size: clamp(1.9rem, 1.25rem + 2.4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+/* Satu baris per span: baris judul tidak boleh bergantung pada lebar wadah,
+   karena di panel sempit satu frasa bisa pecah jadi lima baris. */
+.pm-panel__judul > span {
+  display: block;
+}
+.pm-panel__lede {
+  font-size: var(--bh-t-base);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 42ch;
+}
+
+.pm-panel__fakta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bh-s-2);
+  margin-top: var(--bh-s-2);
+  list-style: none;
+  padding: 0;
+}
+.pm-panel__fakta li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bh-s-2);
+  font-size: var(--bh-t-sm);
+  color: rgba(255, 255, 255, 0.9);
+}
+/* Ikon putih-90, bukan biru pucat: biru muda di atas biru tengah hanya
+   berselisih ~1,4:1 dan terbaca sebagai noda. */
+.pm-panel__fakta .material-symbols-outlined {
+  color: rgba(255, 255, 255, 0.9);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.pm-panel__kaki {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ── HP ────────────────────────────────────────────────────────────────────
+   Panel jadi pita ramping di atas formulir: hanya logo + wordmark. Heading,
+   paragraf, fakta, dan footer disembunyikan — di layar 360 px semuanya hanya
+   mendorong formulir ke bawah lipatan. */
+@media (max-width: 900px) {
+  .pm-panel {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--bh-s-3);
+    padding: 14px var(--bh-s-4);
+  }
+  .pm-panel__isi,
+  .pm-panel__kaki,
+  .pm-panel__peran {
+    display: none;
+  }
+  .pm-panel__mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .pm-panel__nama {
+    font-size: 16px;
+  }
+}

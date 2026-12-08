@@ -1,0 +1,278 @@
+/* ─── Halaman autentikasi: Login & Register ──────────────────────────────────
+   Dua kolom: panel merek di kiri (komponen PanelMerek), formulir di kanan.
+   Di bawah 900 px panel merek jadi pita ramping di atas formulir, sehingga
+   formulir dapat seluruh layar — warga sering membuka halaman ini dari HP
+   dengan satu tangan.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.auth-grid {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  background: var(--bh-paper);
+}
+/* Kolom grid tidak boleh melebar melebihi isinya (min-width:auto), kalau tidak
+   formulir panjang mendorong panel kiri keluar layar. */
+.auth-grid > * {
+  min-width: 0;
+}
+
+/* Isi formulir: kolom sempit yang ditengahkan secara vertikal. */
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 56px);
+  background: var(--bh-paper);
+}
+.auth-panel__dalam {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Register punya formulir lebih panjang; di layar pendek isinya harus bisa
+   digulir sendiri, bukan memaksa seluruh halaman menggulir. */
+.auth-long {
+  align-items: flex-start;
+  padding-top: clamp(24px, 4vw, 56px);
+}
+
+.auth-kembali {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--bh-t-sm);
+  font-weight: 600;
+  color: var(--bh-ink-3);
+  text-decoration: none;
+  margin-bottom: var(--bh-s-5);
+}
+.auth-kembali:hover {
+  color: var(--bh-accent);
+}
+
+.auth-judul {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--bh-ink);
+  margin-bottom: var(--bh-s-2);
+}
+.auth-lede {
+  font-size: var(--bh-t-sm);
+  color: var(--bh-ink-3);
+  line-height: 1.6;
+  margin-bottom: var(--bh-s-6);
+}
+
+.auth-galat {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bh-s-2);
+  padding: 12px 14px;
+  border-radius: var(--bh-r-control);
+  background: var(--bh-danger-soft);
+  border: 1px solid #fecaca;
+  color: var(--bh-danger);
+  font-size: var(--bh-t-sm);
+  line-height: 1.5;
+  margin-bottom: var(--bh-s-5);
+}
+.auth-sukses {
+  background: var(--bh-ok-soft);
+  border-color: #bbf7d0;
+  color: var(--bh-ok);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bh-s-4);
+}
+
+/* Isian dengan ikon di depan. Border 1.5 px warna #72879f menjaga kontras
+   non-teks di atas 3:1 untuk pengguna lanjut usia. */
+.auth-isian {
+  position: relative;
+}
+.auth-isian > .material-symbols-outlined {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--bh-ink-4);
+  pointer-events: none;
+}
+.auth-isian__input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px 10px 40px;
+  border: 1.5px solid var(--bh-line-strong);
+  border-radius: var(--bh-r-control);
+  background: var(--bh-paper);
+  font-family: inherit;
+  font-size: var(--bh-t-base);
+  color: var(--bh-ink);
+  transition:
+    border-color var(--bh-dur-1) var(--bh-ease),
+    box-shadow var(--bh-dur-1) var(--bh-ease);
+}
+/* 16px di layar sentuh: Safari iOS memperbesar halaman saat fokus pada input
+   di bawah 16px, dan tata letaknya tidak kembali normal sampai dicubit.
+   Perilaku ini dulu sudah ditangani di Register dan hilang saat rombak. */
+@media (max-width: 620px) {
+  .auth-isian__input {
+    font-size: 16px;
+  }
+}
+.auth-isian__input:focus {
+  outline: none;
+  border-color: var(--bh-accent);
+  box-shadow: 0 0 0 3px rgba(11, 63, 168, 0.14);
+}
+.auth-isian__input::placeholder {
+  color: var(--bh-ink-4);
+  opacity: 1;
+}
+.auth-isian--tombol .auth-isian__input {
+  padding-right: 46px;
+}
+.auth-isian__tombol {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--bh-ink-3);
+  cursor: pointer;
+}
+.auth-isian__tombol:hover {
+  background: var(--bh-canvas-2);
+  color: var(--bh-accent);
+}
+
+/* Dua isian berdampingan (nama & username). Di HP turun jadi satu kolom, bukan
+   dua kolom 152 px yang memotong placeholder. */
+.auth-baris {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bh-s-3);
+}
+@media (max-width: 520px) {
+  .auth-baris {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auth-kirim {
+  width: 100%;
+  min-height: 46px;
+  margin-top: var(--bh-s-1);
+  font-size: var(--bh-t-md);
+}
+
+.auth-bantuan {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--bh-ink-3);
+}
+.auth-bantuan .material-symbols-outlined {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--bh-ink-4);
+}
+
+.auth-pisah {
+  display: flex;
+  align-items: center;
+  gap: var(--bh-s-3);
+  margin: var(--bh-s-6) 0;
+  color: var(--bh-ink-4);
+  font-size: 12px;
+  font-weight: 600;
+}
+.auth-pisah::before,
+.auth-pisah::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--bh-line);
+}
+
+.auth-tautan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bh-s-2);
+  min-height: 46px;
+  border: 1.5px solid var(--bh-line-strong);
+  border-radius: var(--bh-r-control);
+  color: var(--bh-ink);
+  font-size: var(--bh-t-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    border-color var(--bh-dur-1) var(--bh-ease),
+    background-color var(--bh-dur-1) var(--bh-ease);
+}
+.auth-tautan:hover {
+  border-color: var(--bh-accent);
+  background: var(--bh-accent-soft);
+  color: var(--bh-accent);
+}
+
+/* Daftar peran / langkah: tabel dua kolom kecil, bukan chip berwarna-warni.
+   Warna di sini hanya akan bersaing dengan tombol utama padahal isinya
+   informasi. */
+.auth-catatan {
+  margin-top: var(--bh-s-6);
+  padding-top: var(--bh-s-5);
+  border-top: 1px solid var(--bh-line);
+}
+.auth-catatan__judul {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bh-ink-3);
+  margin-bottom: var(--bh-s-2);
+}
+.auth-catatan__isi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+.auth-catatan__butir {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--bh-ink-3);
+}
+.auth-catatan__butir .material-symbols-outlined {
+  color: var(--bh-ink-4);
+  flex-shrink: 0;
+}
+
+/* ── HP ──────────────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .auth-grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .auth-panel {
+    align-items: flex-start;
+    padding: 28px var(--bh-s-4) 48px;
+  }
+  .auth-panel__dalam {
+    max-width: 100%;
+  }
+}

@@ -8,6 +8,7 @@ import TombolExport from '../components/TombolExport';
 import { rtLabel, rtInt, rtSama } from '../lib/rt';
 import { unduhLaporanSaw } from '../lib/report';
 import { pasangLabelTabel } from '../lib/mobTable';
+import DashboardShell, { Ikon } from '../components/DashboardShell';
 
 const API = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000/api';
 const tok = () => localStorage.getItem('token');
@@ -450,7 +451,7 @@ const Inp = ({ style: s = {}, ...p }) => (
       width: '100%',
       padding: '10px 13px',
       borderRadius: 9,
-      border: '1.5px solid #a9c7f0',
+      border: '1.5px solid #72879f',
       background: '#FAFCFF',
       fontFamily: "'Plus Jakarta Sans',sans-serif",
       fontSize: 13.5,
@@ -459,7 +460,7 @@ const Inp = ({ style: s = {}, ...p }) => (
       ...s,
     }}
     onFocus={(e) => (e.target.style.borderColor = '#0b3fa8')}
-    onBlur={(e) => (e.target.style.borderColor = '#a9c7f0')}
+    onBlur={(e) => (e.target.style.borderColor = '#72879f')}
     {...p}
   />
 );
@@ -470,7 +471,7 @@ const Sel = ({ children, style: s = {}, ...p }) => (
       width: '100%',
       padding: '10px 13px',
       borderRadius: 9,
-      border: '1.5px solid #a9c7f0',
+      border: '1.5px solid #72879f',
       background: '#FAFCFF',
       fontFamily: "'Plus Jakarta Sans',sans-serif",
       fontSize: 13.5,
@@ -481,7 +482,7 @@ const Sel = ({ children, style: s = {}, ...p }) => (
       ...s,
     }}
     onFocus={(e) => (e.target.style.borderColor = '#0b3fa8')}
-    onBlur={(e) => (e.target.style.borderColor = '#a9c7f0')}
+    onBlur={(e) => (e.target.style.borderColor = '#72879f')}
     {...p}
   >
     {children}
@@ -526,7 +527,7 @@ const BtnGhost = ({ children, ...p }) => (
       padding: '9px 18px',
       background: '#fff',
       color: '#334155',
-      border: '1.5px solid #a9c7f0',
+      border: '1.5px solid #72879f',
       borderRadius: 9,
       fontSize: 13,
       fontWeight: 700,
@@ -534,7 +535,7 @@ const BtnGhost = ({ children, ...p }) => (
       transition: '.15s',
     }}
     onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#93C5FD')}
-    onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#a9c7f0')}
+    onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#72879f')}
     {...p}
   >
     {children}
@@ -742,6 +743,8 @@ export default function AdminDashboard() {
     try {
       const r = await axios.post(`${API}/admin/pengajuan/import`, fd, {
         headers: { ...authH(), 'Content-Type': 'multipart/form-data' },
+        // Import menulis massal + membuat akun; batas bawaan 15 detik terlalu ketat.
+        timeout: 120000,
       });
       // Laporan memuat username + password awal akun yang baru dibuat;
       // password tidak bisa dilihat lagi setelah modal ditutup.
@@ -1088,6 +1091,10 @@ export default function AdminDashboard() {
     borderBottom: '1px solid #EBF3FF',
   };
 
+  const navDatar = navGroups.flatMap((g) =>
+    g.items.map((it) => ({ ...it, id: it.key, section: g.label }))
+  );
+
   /* ══ RENDER ════════════════════════════════════════════════════════════ */
   return (
     <div
@@ -1129,389 +1136,21 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* ════════ SIDEBAR ════════ */}
-      <aside
-        className={`no-print admin-sidebar ${sidebarOpen ? 'open' : ''}`}
-        style={{
-          width: 252,
-          flexShrink: 0,
-          background: '#EBF3FF',
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100%',
-          borderRight: '1px solid #a9c7f0',
-          overflowY: 'auto',
-        }}
-      >
-        {/* Brand */}
-        <div
-          className="admin-sidebar-brand"
-          style={{
-            padding: '20px 20px 16px',
-            borderBottom: '1px solid #a9c7f0',
-            background: 'linear-gradient(135deg, #0b3fa8 0%, #062b6e 100%)',
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          {/* Decorative circles like Login */}
-          <div
-            style={{
-              position: 'absolute',
-              top: -18,
-              right: -18,
-              width: 80,
-              height: 80,
-              borderRadius: '50%',
-              border: '1px solid rgba(255,255,255,.12)',
-              pointerEvents: 'none',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              top: 8,
-              right: 8,
-              width: 44,
-              height: 44,
-              borderRadius: '50%',
-              border: '1px solid rgba(255,255,255,.08)',
-              pointerEvents: 'none',
-            }}
-          />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, position: 'relative' }}>
-            <div
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 10,
-                background: 'rgba(255,255,255,.15)',
-                backdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255,255,255,.25)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <MI name="hub" fill size={20} style={{ color: '#93c5fd' }} />
-            </div>
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '-.3px' }}>
-                BANSOS<span style={{ color: '#93c5fd' }}>HUB</span>
-              </div>
-              <div
-                style={{
-                  fontSize: 10,
-                  color: 'rgba(255,255,255,.6)',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '.07em',
-                }}
-              >
-                SPK SAW Engine
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* User chip */}
-        <div style={{ padding: '14px 16px', borderBottom: '1px solid #a9c7f0' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '10px 12px',
-              borderRadius: 10,
-              background: '#D6E9FF',
-            }}
-          >
-            <div
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: 9,
-                background: '#0b3fa8',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 13,
-                fontWeight: 800,
-                color: '#fff',
-                flexShrink: 0,
-              }}
-            >
-              {userData.name?.charAt(0)?.toUpperCase()}
-            </div>
-            <div style={{ overflow: 'hidden', flex: 1 }}>
-              <div
-                style={{
-                  fontSize: 13,
-                  fontWeight: 700,
-                  color: '#111827',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {userData.name}
-              </div>
-              <div style={{ fontSize: 11, color: '#0b3fa8', fontWeight: 600 }}>Administrator</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Nav */}
-        <nav
-          style={{
-            flex: 1,
-            padding: '14px 12px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 20,
-          }}
-        >
-          {navGroups.map((group) => (
-            <div key={group.label}>
-              <div
-                style={{
-                  fontSize: 11,
-                  fontWeight: 800,
-                  color: '#0f172a',
-                  textTransform: 'uppercase',
-                  letterSpacing: '.08em',
-                  padding: '0 8px',
-                  marginBottom: 8,
-                }}
-              >
-                {group.label}
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {group.items.map(({ key, icon, label, badge }) => {
-                  const active = activeMenu === key;
-                  return (
-                    <button
-                      key={key}
-                      onClick={() => {
-                        setActiveMenu(key);
-                        setSidebarOpen(false);
-                      }}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                        padding: '9px 12px',
-                        borderRadius: 9,
-                        border: 'none',
-                        cursor: 'pointer',
-                        fontSize: 13,
-                        fontWeight: active ? 700 : 600,
-                        background: active ? '#0b3fa8' : 'transparent',
-                        color: active ? '#fff' : '#374151',
-                        transition: '.12s',
-                        borderLeft: `2px solid ${active ? '#fff' : 'transparent'}`,
-                        textAlign: 'left',
-                      }}
-                      onMouseEnter={(e) => {
-                        if (!active) {
-                          e.currentTarget.style.background = '#a9c7f0';
-                          e.currentTarget.style.color = '#0b3fa8';
-                        }
-                      }}
-                      onMouseLeave={(e) => {
-                        if (!active) {
-                          e.currentTarget.style.background = 'transparent';
-                          e.currentTarget.style.color = '#374151';
-                        }
-                      }}
-                    >
-                      <MI name={icon} fill={active} size={18} />
-                      <span style={{ flex: 1 }}>{label}</span>
-                      {badge > 0 && (
-                        <span
-                          style={{
-                            background: '#b91c1c',
-                            color: '#fff',
-                            fontSize: 10,
-                            fontWeight: 700,
-                            padding: '1px 6px',
-                            borderRadius: 10,
-                            lineHeight: 1.6,
-                          }}
-                        >
-                          {badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
-
-        {/* Bottom actions */}
-        <div
-          style={{
-            padding: '12px 12px 16px',
-            borderTop: '1px solid rgba(255,255,255,.07)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-          }}
-        >
-          <button
-            onClick={() => unduhLaporanSaw('csv')}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 7,
-              padding: '9px',
-              borderRadius: 9,
-              border: '1px solid #a9c7f0',
-              background: 'transparent',
-              color: '#374151',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: '.12s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#a9c7f0';
-              e.currentTarget.style.color = '#0b3fa8';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
-              e.currentTarget.style.color = '#374151';
-            }}
-          >
-            <MI name="download" size={15} /> Unduh Laporan
-          </button>
-          <button
-            onClick={() => navigate('/ganti-password')}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 7,
-              padding: '9px',
-              borderRadius: 9,
-              border: '1px solid #a9c7f0',
-              background: 'transparent',
-              color: '#374151',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: '.12s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#a9c7f0';
-              e.currentTarget.style.color = '#0b3fa8';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
-              e.currentTarget.style.color = '#374151';
-            }}
-          >
-            <MI name="lock" size={15} /> Ganti Password
-          </button>
-          <button
-            onClick={() => {
-              localStorage.clear();
-              navigate('/login');
-            }}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 7,
-              padding: '9px',
-              borderRadius: 9,
-              border: '1.5px solid #b91c1c',
-              background: '#ffffff',
-              color: '#b91c1c',
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: 'pointer',
-              transition: '.12s',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#fee2e2')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = '#ffffff')}
-          >
-            <MI name="logout" size={15} /> Keluar Sistem
-          </button>
-        </div>
-      </aside>
-
-      {/* ════════ MAIN ════════ */}
-      <div className="admin-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        {/* Header */}
-        <header
-          className="no-print admin-header"
-          style={{
-            height: 64,
-            flexShrink: 0,
-            background: '#fff',
-            borderBottom: '1px solid #DBEAFE',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '0 32px',
-          }}
-        >
-          <button
-            className="admin-burger no-print"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Buka menu"
-            style={{
-              display: 'none',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 38,
-              height: 38,
-              borderRadius: 10,
-              border: '1.5px solid #a9c7f0',
-              background: '#FAFCFF',
-              color: '#0b3fa8',
-              cursor: 'pointer',
-              flexShrink: 0,
-            }}
-          >
-            <MI name="menu" size={20} />
-          </button>
-          <div className="admin-header-title" style={{ display: 'flex', align: 'center', gap: 12 }}>
-            <div>
-              <h1
-                style={{
-                  fontSize: 17,
-                  fontWeight: 800,
-                  color: '#0f172a',
-                  margin: 0,
-                  lineHeight: 1.2,
-                }}
-              >
-                {pageTitle}
-              </h1>
-              {loading && (
-                <p style={{ fontSize: 11, color: '#334155', margin: 0 }}>Memuat data...</p>
-              )}
-            </div>
-          </div>
-
-          {/* Konteks: wilayah kerja dan jumlah data yang sedang dibuka. Dulu area
-              ini kosong 944px dari 1188px, jadi mata tidak punya tempat berhenti
-              antara judul dan tombol aksi. Isinya nyata, bukan hiasan. */}
-          <div className="admin-header-konteks">
-            <span className="admin-konteks-chip">
-              <MI name="location_city" size={14} /> RW 08
+      {/* ── KERANGKA ── */}
+      <DashboardShell
+        peran="Admin Wilayah"
+        pengguna={{ nama: userData.name, wilayah: 'Admin · RW 08' }}
+        nav={navDatar}
+        aktif={activeMenu}
+        onPilih={setActiveMenu}
+        judul={pageTitle}
+        sub={loading ? 'Memuat data…' : undefined}
+        konteks={
+          <>
+            <span className="bh-badge bh-badge--info">
+              <Ikon nama="location_city" ukuran={13} /> RW 08
             </span>
-            <span className="admin-konteks-teks">
+            <span>
               {activeMenu === 'pengajuan' && `${pengajuanList.length} kuesioner`}
               {activeMenu === 'matriks' && `${pengajuanList.filter((p) => p.status === 'disetujui').length} matriks`}
               {activeMenu === 'ranking' && `${rankingData.length} warga diperingkat`}
@@ -1521,12 +1160,10 @@ export default function AdminDashboard() {
               {activeMenu === 'pengaduan' && 'pengaduan warga'}
               {activeMenu === 'beranda' && 'ringkasan sistem'}
             </span>
-          </div>
+          </>
+        }
+        aksi={<>
 
-          <div
-            className="admin-header-actions"
-            style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}
-          >
             {['pengajuan', 'matriks', 'ranking', 'log'].includes(activeMenu) && (
               <BtnGhost onClick={() => window.print()}>
                 <MI name="print" size={15} /> Cetak
@@ -1576,14 +1213,30 @@ export default function AdminDashboard() {
                 <MI name="person_add" size={15} /> Tambah Akun
               </BtnPrimary>
             )}
-          </div>
-        </header>
-
-        <main
-          id="print-main"
-          className="admin-main-pad"
-          style={{ flex: 1, overflowY: 'auto', padding: 28, background: '#F0F6FF' }}
-        >
+        </>}
+        navKaki={
+          <>
+            <button type="button" className="bh-nav__item" onClick={() => navigate('/ganti-password')}>
+              <Ikon nama="lock" ukuran={16} /> Ganti Password
+            </button>
+            <button
+              type="button"
+              className="bh-nav__item"
+              onClick={() => {
+                localStorage.clear();
+                navigate('/login');
+              }}
+              style={{ color: 'var(--bh-danger)' }}
+            >
+              <Ikon nama="logout" ukuran={16} /> Keluar Sistem
+            </button>
+          </>
+        }
+        terbuka={sidebarOpen}
+        onBuka={() => setSidebarOpen(true)}
+        onTutup={() => setSidebarOpen(false)}
+        legacyClass="admin-sidebar"
+      >
           {/* ══════ BERANDA ══════ */}
           {activeMenu === 'beranda' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -2091,7 +1744,7 @@ export default function AdminDashboard() {
                             padding: '7px 13px',
                             minHeight: 40,
                             borderRadius: 8,
-                            border: `1.5px solid ${aktif ? '#0b3fa8' : '#a9c7f0'}`,
+                            border: `1.5px solid ${aktif ? '#0b3fa8' : '#72879f'}`,
                             background: aktif ? '#0b3fa8' : '#fff',
                             color: aktif ? '#fff' : '#374151',
                             fontSize: 12,
@@ -2475,7 +2128,7 @@ export default function AdminDashboard() {
                           padding: '7px 13px',
                           minHeight: 40,
                           borderRadius: 8,
-                          border: `1.5px solid ${aktif ? '#0b3fa8' : '#a9c7f0'}`,
+                          border: `1.5px solid ${aktif ? '#0b3fa8' : '#72879f'}`,
                           background: aktif ? '#0b3fa8' : '#fff',
                           color: aktif ? '#fff' : '#374151',
                           fontSize: 12,
@@ -3009,7 +2662,7 @@ export default function AdminDashboard() {
                       paddingRight: 14,
                       height: 38,
                       borderRadius: 9,
-                      border: '1.5px solid #a9c7f0',
+                      border: '1.5px solid #72879f',
                       background: '#fff',
                       fontFamily: "'Plus Jakarta Sans',sans-serif",
                       fontSize: 13,
@@ -3021,7 +2674,7 @@ export default function AdminDashboard() {
                     value={searchUser}
                     onChange={(e) => setSearchUser(e.target.value)}
                     onFocus={(e) => (e.target.style.borderColor = '#0b3fa8')}
-                    onBlur={(e) => (e.target.style.borderColor = '#a9c7f0')}
+                    onBlur={(e) => (e.target.style.borderColor = '#72879f')}
                   />
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -3425,8 +3078,7 @@ export default function AdminDashboard() {
               )}
             </div>
           )}
-        </main>
-      </div>
+      </DashboardShell>
 
       {/* ════ MODAL: Edit Kuesioner ════ */}
       {modalEditId && (
@@ -3601,7 +3253,7 @@ export default function AdminDashboard() {
                       width: '100%',
                       padding: '10px 13px',
                       borderRadius: 9,
-                      border: '1.5px solid #a9c7f0',
+                      border: '1.5px solid #72879f',
                       background: '#FAFCFF',
                       fontFamily: "'Plus Jakarta Sans',sans-serif",
                       fontSize: 13.5,
@@ -3610,7 +3262,7 @@ export default function AdminDashboard() {
                       resize: 'none',
                     }}
                     onFocus={(e) => (e.target.style.borderColor = '#0b3fa8')}
-                    onBlur={(e) => (e.target.style.borderColor = '#a9c7f0')}
+                    onBlur={(e) => (e.target.style.borderColor = '#72879f')}
                   />
                 </div>
               </div>
@@ -3821,7 +3473,7 @@ export default function AdminDashboard() {
                     width: '100%',
                     padding: '10px 13px',
                     borderRadius: 9,
-                    border: '1.5px solid #a9c7f0',
+                    border: '1.5px solid #72879f',
                     background: '#FAFCFF',
                     fontFamily: "'Plus Jakarta Sans',sans-serif",
                     fontSize: 13.5,
@@ -3830,7 +3482,7 @@ export default function AdminDashboard() {
                     resize: 'none',
                   }}
                   onFocus={(e) => (e.target.style.borderColor = '#0b3fa8')}
-                  onBlur={(e) => (e.target.style.borderColor = '#a9c7f0')}
+                  onBlur={(e) => (e.target.style.borderColor = '#72879f')}
                 />
               </div>
               <div>

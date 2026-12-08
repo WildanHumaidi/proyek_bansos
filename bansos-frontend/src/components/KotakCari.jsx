@@ -61,7 +61,7 @@ export default function KotakCari({
           minHeight: 40,
           padding: aktif ? '9px 60px 9px 36px' : '9px 12px 9px 36px',
           borderRadius: 9,
-          border: '1.5px solid #a9c7f0',
+          border: '1.5px solid #72879f',
           fontSize: 13,
           outline: 'none',
           color: '#0f172a',
@@ -73,7 +73,7 @@ export default function KotakCari({
           WebkitAppearance: 'none',
         }}
         onFocus={(e) => (e.target.style.borderColor = '#0b3fa8')}
-        onBlur={(e) => (e.target.style.borderColor = '#a9c7f0')}
+        onBlur={(e) => (e.target.style.borderColor = '#72879f')}
       />
 
       {aktif && (

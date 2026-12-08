@@ -1,57 +1,65 @@
 /**
- * DiagnosaKoneksi.jsx
+ * DiagnosaKoneksi.jsx — halaman pemeriksa koneksi backend.
  *
- * Taruh di src/pages/DiagnosaKoneksi.jsx
- * Akses via: http://localhost:5173/diagnosa
+ * Akses: /diagnosa. Dipakai kalau dashboard menampilkan data 0 semua.
+ * Setiap baris dijalankan berurutan; hasilnya menampilkan status, penjelasan,
+ * dan detail teknis singkat.
  *
- * Gunakan halaman ini kalau data selalu 0 / tidak konek ke backend.
- * Cek setiap baris — hijau = OK, merah = ada masalah.
+ * Perubahan dari versi sebelumnya:
+ * - Emoji (centang/silang/jam) diganti ikon Material Symbols. Emoji dirender
+ *   berbeda di tiap OS dan warnanya tidak bisa diatur.
+ * - Label status diterjemahkan ke Bahasa Indonesia, bukan nilai internal
+ *   mentah yang bocor ke antarmuka.
+ * - Hasil tidak lagi menyalin seluruh objek tes (termasuk fungsi `run` dan
+ *   `check`) ke dalam state; hanya field yang ditampilkan.
+ * - Warna dan jarak memakai token design.css.
  */
-
 import { useState } from 'react';
 import axios from 'axios';
 
 const BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
 
-const tests = [
+const TES = [
   {
     label: 'Backend hidup?',
-    desc: 'GET /api/login (tanpa body) → harus balik 422 atau 405, bukan network error',
+    desc: 'POST /api/login tanpa isi harus dijawab server (422/405), bukan gagal jaringan.',
     run: () =>
       axios.post(`${BASE}/login`, {}).catch((e) => {
-        if (e.response) return e.response; // 422 = backend hidup
+        if (e.response) return e.response;
         throw e;
       }),
     check: (res) => [200, 422, 405, 401].includes(res.status),
   },
   {
     label: 'CORS aktif?',
-    desc: 'Request dari localhost:5173 ke 127.0.0.1:8000 tidak diblok browser',
+    desc: 'Permintaan dari halaman ini ke API tidak diblokir browser.',
     run: () =>
       axios.post(`${BASE}/login`, {}).catch((e) => {
         if (e.response) return e.response;
         throw e;
       }),
-    check: (res) => !!res,
+    check: (res) => Boolean(res),
   },
   {
     label: 'Login bisa?',
-    desc: 'POST /api/login dengan admin/password — harus dapat token',
+    desc: 'POST /api/login dengan akun admin harus mengembalikan token.',
     run: () => axios.post(`${BASE}/login`, { username: 'admin', password: 'password' }),
-    check: (res) => res.data?.token,
+    check: (res) => Boolean(res.data?.token),
   },
   {
-    label: 'Auth token bekerja?',
-    desc: 'GET /api/users dengan token dari localStorage',
+    label: 'Token dikenali?',
+    desc: 'GET /api/users memakai token dari localStorage.',
     run: () => {
       const token = localStorage.getItem('token');
-      if (!token) throw new Error('Tidak ada token di localStorage. Login dulu!');
+      if (!token) {
+        throw new Error('Belum ada token di perangkat ini. Masuk dulu lewat halaman login.');
+      }
       return axios.get(`${BASE}/users`, { headers: { Authorization: `Bearer ${token}` } });
     },
-    check: (res) => res.data?.success,
+    check: (res) => Boolean(res.data?.success),
   },
   {
-    label: 'Data pengajuan?',
+    label: 'Data pengajuan terbaca?',
     desc: 'GET /api/admin/pengajuan',
     run: () => {
       const token = localStorage.getItem('token');
@@ -59,162 +67,292 @@ const tests = [
         headers: { Authorization: `Bearer ${token}` },
       });
     },
-    check: (res) => res.data?.success,
+    check: (res) => Boolean(res.data?.success),
   },
   {
-    label: 'SAW endpoint?',
+    label: 'Perhitungan SAW tersedia?',
     desc: 'GET /api/saw/hitung',
     run: () => {
       const token = localStorage.getItem('token');
       return axios.get(`${BASE}/saw/hitung`, { headers: { Authorization: `Bearer ${token}` } });
     },
-    check: (res) => res.data?.success || res.status === 404,
+    check: (res) => Boolean(res.data?.success) || res.status === 404,
   },
   {
-    label: 'Activity Log?',
+    label: 'Catatan aktivitas terbaca?',
     desc: 'GET /api/logs',
     run: () => {
       const token = localStorage.getItem('token');
       return axios.get(`${BASE}/logs`, { headers: { Authorization: `Bearer ${token}` } });
     },
-    check: (res) => res.data?.success,
+    check: (res) => Boolean(res.data?.success),
+  },
+];
+
+const TAMPILAN = {
+  ok: { ikon: 'check_circle', label: 'Berhasil', jenis: 'ok' },
+  warn: { ikon: 'warning', label: 'Perlu dicek', jenis: 'warn' },
+  error: { ikon: 'error', label: 'Gagal', jenis: 'danger' },
+  menunggu: { ikon: 'schedule', label: 'Menunggu', jenis: 'muted' },
+};
+
+/* Solusi yang ditampilkan setelah pemeriksaan selesai. Ditulis sebagai data,
+   bukan JSX berulang, supaya satu baris bisa diubah tanpa menyentuh struktur. */
+const SOLUSI = [
+  {
+    masalah: 'ERR_NETWORK',
+    tindakan: 'Jalankan backend: php artisan serve di folder Laravel.',
+  },
+  {
+    masalah: 'CORS diblokir',
+    tindakan: 'Tambahkan http://localhost:5173 ke config/cors.php, bagian allowed_origins.',
+  },
+  {
+    masalah: '401 Unauthorized',
+    tindakan: 'Token kedaluwarsa. Keluar lalu masuk lagi.',
+  },
+  {
+    masalah: '404 pada /logs',
+    tindakan: 'Pastikan routes/api.php versi terbaru sudah tersimpan.',
+  },
+  {
+    masalah: 'Data 0 padahal status berhasil',
+    tindakan: 'Database kosong atau data belum diimpor.',
   },
 ];
 
 export default function DiagnosaKoneksi() {
-  const [results, setResults] = useState([]);
-  const [running, setRunning] = useState(false);
+  const [hasil, setHasil] = useState([]);
+  const [berjalan, setBerjalan] = useState(false);
+  const [sudahJalan, setSudahJalan] = useState(false);
 
   const jalankan = async () => {
-    setRunning(true);
-    setResults([]);
-    const out = [];
-    for (const t of tests) {
+    setBerjalan(true);
+    setSudahJalan(false);
+    setHasil([]);
+
+    const kumpulan = [];
+    for (let i = 0; i < TES.length; i += 1) {
+      const t = TES[i];
+      kumpulan.push({ label: t.label, desc: t.desc, status: 'menunggu', detail: '' });
+      setHasil(kumpulan.map((k) => ({ ...k })));
+
+      // Inisialisasi di sini, bukan `let status = 'error'`: eslint benar bahwa
+      // nilai awal itu selalu ditimpa di kedua cabang try/catch.
       let status;
       let detail;
-      let ok = false;
       try {
         const res = await t.run();
-        ok = t.check(res);
-        status = ok ? 'ok' : 'warn';
+        status = t.check(res) ? 'ok' : 'warn';
         detail = `HTTP ${res.status} — ${JSON.stringify(res.data).slice(0, 120)}`;
       } catch (e) {
         status = 'error';
         detail = e.message || String(e);
         if (e.code === 'ERR_NETWORK') {
           detail =
-            '❌ Network Error — backend tidak jalan atau CORS diblok. Pastikan: php artisan serve sudah dijalankan.';
+            'Tidak bisa menghubungi server. Pastikan php artisan serve sudah berjalan dan alamat API di .env benar.';
         }
       }
-      out.push({ ...t, status, detail, ok });
-      setResults([...out]);
+      kumpulan[i] = { label: t.label, desc: t.desc, status, detail };
+      setHasil(kumpulan.map((k) => ({ ...k })));
     }
-    setRunning(false);
+
+    setBerjalan(false);
+    setSudahJalan(true);
   };
 
-  const color = { ok: '#065f46', warn: '#d97706', error: '#991b1b', loading: '#45464d' };
-  const bg = { ok: '#d1fae5', warn: '#fef3c7', error: '#ffdad6', loading: '#f1f5f9' };
-  const icon = { ok: '✅', warn: '⚠️', error: '❌', loading: '⏳' };
+  const jumlahGagal = hasil.filter((h) => h.status === 'error').length;
 
   return (
-    <div
-      style={{
-        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-        maxWidth: 700,
-        margin: '40px auto',
-        padding: '0 20px',
-      }}
-    >
-      <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>
-        🔍 Diagnosa Koneksi Backend
-      </h1>
-      <p style={{ fontSize: 14, color: '#45464d', marginBottom: 24 }}>
-        Jalankan test ini kalau dashboard tampil data 0 semua.
-      </p>
+    <div className="dg-page">
+      <style>{CSS}</style>
 
-      <button
-        onClick={jalankan}
-        disabled={running}
-        style={{
-          padding: '10px 24px',
-          background: running ? '#c6c6cd' : '#0b3fa8',
-          color: '#fff',
-          border: 'none',
-          borderRadius: 8,
-          fontWeight: 700,
-          cursor: running ? 'default' : 'pointer',
-          marginBottom: 24,
-        }}
-      >
-        {running ? 'Menjalankan test...' : 'Jalankan Semua Test'}
-      </button>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {results.map((r, i) => (
-          <div
-            key={i}
-            style={{
-              padding: '14px 16px',
-              borderRadius: 10,
-              background: bg[r.status],
-              border: `1px solid ${color[r.status]}30`,
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: 700, fontSize: 15 }}>
-                {icon[r.status]} {r.label}
-              </span>
-              <span
-                style={{
-                  fontSize: 11,
-                  color: color[r.status],
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                }}
-              >
-                {r.status}
-              </span>
-            </div>
-            <p style={{ fontSize: 12, color: '#45464d', margin: '4px 0 2px' }}>{r.desc}</p>
-            <code style={{ fontSize: 11, color: color[r.status], wordBreak: 'break-all' }}>
-              {r.detail}
-            </code>
-          </div>
-        ))}
-      </div>
-
-      {results.length > 0 && !running && (
-        <div
-          style={{
-            marginTop: 24,
-            padding: 16,
-            borderRadius: 10,
-            background: '#f8f9ff',
-            border: '1px solid #c6c6cd',
-          }}
-        >
-          <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Solusi umum:</h3>
-          <ul style={{ fontSize: 13, color: '#45464d', paddingLeft: 20, lineHeight: 2 }}>
-            <li>
-              <strong>ERR_NETWORK</strong> → jalankan <code>php artisan serve</code> di folder
-              Laravel
-            </li>
-            <li>
-              <strong>CORS error</strong> → tambah <code>localhost:5173</code> ke{' '}
-              <code>config/cors.php → allowed_origins</code>
-            </li>
-            <li>
-              <strong>401 Unauthorized</strong> → token expired, coba logout dan login ulang
-            </li>
-            <li>
-              <strong>404 pada /logs</strong> → pastikan <code>api.php</code> terbaru sudah disimpan
-            </li>
-            <li>
-              <strong>Data 0 tapi status OK</strong> → database kosong atau belum import data
-            </li>
-          </ul>
+      <header className="dg-head">
+        <div>
+          <h1 className="dg-judul">Diagnosa Koneksi</h1>
+          <p className="dg-sub">
+            Jalankan pemeriksaan ini kalau dashboard menampilkan angka 0 semua atau data tidak
+            muncul.
+          </p>
         </div>
+        <button
+          type="button"
+          className="bh-btn bh-btn--primary"
+          onClick={jalankan}
+          disabled={berjalan}
+          aria-busy={berjalan}
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: 17 }} aria-hidden="true">
+            {berjalan ? 'hourglass_empty' : 'play_arrow'}
+          </span>
+          {berjalan ? 'Menjalankan…' : 'Jalankan Semua Pemeriksaan'}
+        </button>
+      </header>
+
+      {sudahJalan && (
+        <p className="dg-ringkas" role="status">
+          {jumlahGagal === 0
+            ? 'Semua pemeriksaan lolos. Kalau data masih 0, kemungkinan database-nya kosong.'
+            : `${jumlahGagal} pemeriksaan gagal. Lihat detail di bawah.`}
+        </p>
+      )}
+
+      <ol className="dg-daftar">
+        {hasil.map((h) => {
+          const t = TAMPILAN[h.status] || TAMPILAN.menunggu;
+          return (
+            <li key={h.label} className={`dg-butir dg-butir--${t.jenis}`}>
+              <div className="dg-butir__atas">
+                <span className="dg-butir__nama">
+                  <span
+                    className="material-symbols-outlined"
+                    style={{ fontSize: 19 }}
+                    aria-hidden="true"
+                  >
+                    {t.ikon}
+                  </span>
+                  {h.label}
+                </span>
+                <span className={`bh-badge bh-badge--${t.jenis}`}>{t.label}</span>
+              </div>
+              <p className="dg-butir__desc">{h.desc}</p>
+              {h.detail && <code className="dg-butir__detail">{h.detail}</code>}
+            </li>
+          );
+        })}
+      </ol>
+
+      {sudahJalan && (
+        <section className="bh-panel dg-solusi">
+          <h2 className="dg-solusi__judul">Kalau ada yang gagal</h2>
+          <dl className="dg-solusi__daftar">
+            {SOLUSI.map((s) => (
+              <div key={s.masalah}>
+                <dt>{s.masalah}</dt>
+                <dd>{s.tindakan}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
     </div>
   );
 }
+
+const CSS = `
+  .dg-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--bh-s-8) var(--bh-s-5) var(--bh-s-9);
+    background: var(--bh-canvas);
+    min-height: 100dvh;
+  }
+  .dg-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--bh-s-4);
+    flex-wrap: wrap;
+    margin-bottom: var(--bh-s-5);
+  }
+  .dg-judul {
+    font-size: var(--bh-t-xl);
+    font-weight: 800;
+    color: var(--bh-ink);
+    margin-bottom: var(--bh-s-1);
+  }
+  .dg-sub {
+    font-size: var(--bh-t-sm);
+    color: var(--bh-ink-3);
+    line-height: 1.6;
+    max-width: 52ch;
+  }
+  .dg-ringkas {
+    font-size: var(--bh-t-sm);
+    color: var(--bh-ink-2);
+    background: var(--bh-accent-soft);
+    border: 1px solid var(--bh-line-strong);
+    border-radius: var(--bh-r-control);
+    padding: 11px 14px;
+    margin-bottom: var(--bh-s-4);
+  }
+  .dg-daftar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bh-s-2);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .dg-butir {
+    background: var(--bh-paper);
+    border: 1px solid var(--bh-line);
+    border-left: 3px solid var(--bh-line-strong);
+    border-radius: var(--bh-r-card);
+    padding: var(--bh-s-4);
+  }
+  .dg-butir--ok { border-left-color: var(--bh-ok); }
+  .dg-butir--warn { border-left-color: var(--bh-warn); }
+  .dg-butir--danger { border-left-color: var(--bh-danger); }
+  .dg-butir--muted { border-left-color: var(--bh-line-strong); }
+  .dg-butir__atas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bh-s-3);
+    flex-wrap: wrap;
+    margin-bottom: var(--bh-s-1);
+  }
+  .dg-butir__nama {
+    display: flex;
+    align-items: center;
+    gap: var(--bh-s-2);
+    font-size: var(--bh-t-base);
+    font-weight: 700;
+    color: var(--bh-ink);
+  }
+  .dg-butir--ok .dg-butir__nama .material-symbols-outlined { color: var(--bh-ok); }
+  .dg-butir--warn .dg-butir__nama .material-symbols-outlined { color: var(--bh-warn); }
+  .dg-butir--danger .dg-butir__nama .material-symbols-outlined { color: var(--bh-danger); }
+  .dg-butir--muted .dg-butir__nama .material-symbols-outlined { color: var(--bh-ink-4); }
+  .dg-butir__desc {
+    font-size: 12.5px;
+    color: var(--bh-ink-4);
+    line-height: 1.55;
+    margin-bottom: var(--bh-s-2);
+  }
+  .dg-butir__detail {
+    display: block;
+    font-family: var(--bh-font-mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--bh-ink-3);
+    background: var(--bh-canvas);
+    border-radius: 6px;
+    padding: 8px 10px;
+    overflow-wrap: anywhere;
+  }
+  .dg-solusi { margin-top: var(--bh-s-5); padding: var(--bh-s-5); }
+  .dg-solusi__judul {
+    font-size: var(--bh-t-base);
+    font-weight: 800;
+    margin-bottom: var(--bh-s-3);
+  }
+  .dg-solusi__daftar { display: flex; flex-direction: column; gap: var(--bh-s-2); }
+  .dg-solusi__daftar dt {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--bh-ink-2);
+  }
+  .dg-solusi__daftar dd {
+    font-size: 12.5px;
+    color: var(--bh-ink-3);
+    line-height: 1.55;
+    margin: 0;
+  }
+  @media (max-width: 600px) {
+    .dg-page { padding: var(--bh-s-5) var(--bh-s-3) var(--bh-s-8); }
+    .dg-head { flex-direction: column; }
+    .dg-head > button { width: 100%; justify-content: center; }
+  }
+`;

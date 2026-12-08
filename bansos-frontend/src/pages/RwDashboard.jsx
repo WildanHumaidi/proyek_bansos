@@ -7,6 +7,7 @@ import TombolExport from '../components/TombolExport';
 import KotakCari from '../components/KotakCari';
 import { rtInt, rtLabel } from '../lib/rt';
 import { pasangLabelTabel } from '../lib/mobTable';
+import DashboardShell, { Ikon } from '../components/DashboardShell';
 
 const API = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000/api';
 const tok = () => localStorage.getItem('token');
@@ -263,6 +264,10 @@ export default function RwDashboard() {
       ranking: 'Hasil Keputusan SAW',
     }[activeMenu] || '';
 
+  const navDatar = navGroups.flatMap((g) =>
+    g.items.map((it) => ({ ...it, id: it.key, section: g.label === 'Menu Utama' ? undefined : g.label }))
+  );
+
   /* ══ RENDER ════════════════════════════════════════════════════════════ */
   return (
     <div
@@ -304,356 +309,18 @@ export default function RwDashboard() {
       )}
 
       {/* ════ SIDEBAR ════ */}
-      <aside
-        className={`no-print rw-sidebar ${sidebarOpen ? 'open' : ''}`}
-        style={{
-          width: 252,
-          flexShrink: 0,
-          background: '#EBF3FF',
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100%',
-          borderRight: '1px solid #a9c7f0',
-          overflowY: 'auto',
-        }}
-      >
-        {/* Brand */}
-        <div
-          className="rw-sidebar-brand"
-          style={{
-            padding: '20px 20px 16px',
-            borderBottom: '1px solid #a9c7f0',
-            background: 'linear-gradient(135deg,#0b3fa8 0%,#062b6e 100%)',
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              top: -18,
-              right: -18,
-              width: 80,
-              height: 80,
-              borderRadius: '50%',
-              border: '1px solid rgba(255,255,255,.12)',
-              pointerEvents: 'none',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              top: 8,
-              right: 8,
-              width: 44,
-              height: 44,
-              borderRadius: '50%',
-              border: '1px solid rgba(255,255,255,.08)',
-              pointerEvents: 'none',
-            }}
-          />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, position: 'relative' }}>
-            <div
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 10,
-                background: 'rgba(255,255,255,.15)',
-                backdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255,255,255,.25)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <MI name="hub" fill size={20} style={{ color: '#93c5fd' }} />
-            </div>
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '-.3px' }}>
-                BANSOS<span style={{ color: '#93c5fd' }}>HUB</span>
-              </div>
-              <div
-                style={{
-                  fontSize: 10,
-                  color: 'rgba(255,255,255,.6)',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '.07em',
-                }}
-              >
-                Portal Ketua RW
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* User chip */}
-        <div style={{ padding: '14px 16px', borderBottom: '1px solid #a9c7f0' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '10px 12px',
-              borderRadius: 10,
-              background: '#D6E9FF',
-            }}
-          >
-            <div
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: 9,
-                background: '#0b3fa8',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 13,
-                fontWeight: 800,
-                color: '#fff',
-                flexShrink: 0,
-              }}
-            >
-              {userData.name?.charAt(0)?.toUpperCase()}
-            </div>
-            <div style={{ overflow: 'hidden', flex: 1 }}>
-              <div
-                style={{
-                  fontSize: 13,
-                  fontWeight: 700,
-                  color: '#111827',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {userData.name}
-              </div>
-              <div style={{ fontSize: 11, color: '#0b3fa8', fontWeight: 600 }}>Pimpinan RW</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Nav */}
-        <nav
-          style={{
-            flex: 1,
-            padding: '14px 12px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 20,
-          }}
-        >
-          {navGroups.map((group) => (
-            <div key={group.label}>
-              <div
-                style={{
-                  fontSize: 11,
-                  fontWeight: 800,
-                  color: '#0f172a',
-                  textTransform: 'uppercase',
-                  letterSpacing: '.08em',
-                  padding: '0 8px',
-                  marginBottom: 8,
-                }}
-              >
-                {group.label}
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {group.items.map(({ key, icon, label }) => {
-                  const active = activeMenu === key;
-                  return (
-                    <button
-                      key={key}
-                      onClick={() => {
-                        setActiveMenu(key);
-                        setSidebarOpen(false);
-                      }}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                        padding: '9px 12px',
-                        borderRadius: 9,
-                        border: 'none',
-                        cursor: 'pointer',
-                        fontSize: 13,
-                        fontWeight: active ? 700 : 600,
-                        background: active ? '#0b3fa8' : 'transparent',
-                        color: active ? '#fff' : '#374151',
-                        transition: '.12s',
-                        borderLeft: `2px solid ${active ? '#fff' : 'transparent'}`,
-                        textAlign: 'left',
-                      }}
-                      onMouseEnter={(e) => {
-                        if (!active) {
-                          e.currentTarget.style.background = '#a9c7f0';
-                          e.currentTarget.style.color = '#0b3fa8';
-                        }
-                      }}
-                      onMouseLeave={(e) => {
-                        if (!active) {
-                          e.currentTarget.style.background = 'transparent';
-                          e.currentTarget.style.color = '#374151';
-                        }
-                      }}
-                    >
-                      <MI name={icon} fill={active} size={18} />
-                      <span style={{ flex: 1 }}>{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
-
-        {/* Bottom */}
-        <div
-          style={{
-            padding: '12px 12px 16px',
-            borderTop: '1px solid #a9c7f0',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-          }}
-        >
-          <button
-            onClick={() => window.print()}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 7,
-              padding: '9px',
-              borderRadius: 9,
-              border: '1px solid #a9c7f0',
-              background: 'transparent',
-              color: '#374151',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: '.12s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#a9c7f0';
-              e.currentTarget.style.color = '#0b3fa8';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
-              e.currentTarget.style.color = '#374151';
-            }}
-          >
-            <MI name="print" size={15} /> Cetak Laporan
-          </button>
-          <button
-            onClick={() => navigate('/ganti-password')}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 7,
-              padding: '9px',
-              borderRadius: 9,
-              border: '1px solid #a9c7f0',
-              background: 'transparent',
-              color: '#374151',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: '.12s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#a9c7f0';
-              e.currentTarget.style.color = '#0b3fa8';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
-              e.currentTarget.style.color = '#374151';
-            }}
-          >
-            <MI name="lock" size={15} /> Ganti Password
-          </button>
-          <button
-            onClick={() => {
-              localStorage.clear();
-              navigate('/login');
-            }}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 7,
-              padding: '9px',
-              borderRadius: 9,
-              border: '1.5px solid #b91c1c',
-              background: '#ffffff',
-              color: '#b91c1c',
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: 'pointer',
-              transition: '.12s',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#fee2e2')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = '#ffffff')}
-          >
-            <MI name="logout" size={15} /> Keluar Sistem
-          </button>
-        </div>
-      </aside>
-
-      {/* ════ MAIN ════ */}
-      <div className="rw-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        {/* Header */}
-        <header
-          className="no-print rw-header"
-          style={{
-            height: 64,
-            flexShrink: 0,
-            background: '#fff',
-            borderBottom: '1px solid #DBEAFE',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '0 32px',
-          }}
-        >
-          <button
-            className="rw-burger no-print"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Buka menu"
-            style={{
-              display: 'none',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 38,
-              height: 38,
-              borderRadius: 10,
-              border: '1.5px solid #a9c7f0',
-              background: '#FAFCFF',
-              color: '#0b3fa8',
-              cursor: 'pointer',
-              flexShrink: 0,
-            }}
-          >
-            <MI name="menu" size={20} />
-          </button>
-          <div className="rw-header-title">
-            <h1 style={{ fontSize: 17, fontWeight: 800, color: '#0f172a', margin: 0 }}>
-              {pageTitle}
-            </h1>
-            {loading && <p style={{ fontSize: 11, color: '#334155', margin: 0 }}>Memuat data...</p>}
-          </div>
-          <div
-            className="rw-header-actions"
-            style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}
-          >
-            {['ranking', 'warga'].includes(activeMenu) && (
+            {/* ── KERANGKA ── */}
+      <DashboardShell
+        peran="Portal Ketua RW"
+        pengguna={{ nama: userData.name, wilayah: 'Ketua RW 08' }}
+        nav={navDatar}
+        aktif={activeMenu}
+        onPilih={setActiveMenu}
+        judul={pageTitle}
+        sub={loading ? 'Memuat data…' : undefined}
+        aksi={
+          <>
+{['ranking', 'warga'].includes(activeMenu) && (
               <button
                 onClick={() => window.print()}
                 style={{
@@ -663,7 +330,7 @@ export default function RwDashboard() {
                   padding: '9px 18px',
                   background: '#fff',
                   color: '#334155',
-                  border: '1.5px solid #a9c7f0',
+                  border: '1.5px solid #72879f',
                   borderRadius: 9,
                   fontSize: 13,
                   fontWeight: 700,
@@ -698,14 +365,31 @@ export default function RwDashboard() {
                 <MI name="calculate" size={15} /> {loading ? 'Menghitung...' : 'Hitung Ulang SAW'}
               </button>
             )}
-          </div>
-        </header>
-
-        <main
-          id="rw-main"
-          className="rw-main-pad"
-          style={{ flex: 1, overflowY: 'auto', padding: 28, background: '#F0F6FF' }}
-        >
+          </>
+        }
+        navKaki={
+          <>
+            <button type="button" className="bh-nav__item" onClick={() => navigate('/ganti-password')}>
+              <Ikon nama="lock" ukuran={16} /> Ganti Password
+            </button>
+            <button
+              type="button"
+              className="bh-nav__item"
+              onClick={() => {
+                localStorage.clear();
+                navigate('/login');
+              }}
+              style={{ color: 'var(--bh-danger)' }}
+            >
+              <Ikon nama="logout" ukuran={16} /> Keluar Sistem
+            </button>
+          </>
+        }
+        terbuka={sidebarOpen}
+        onBuka={() => setSidebarOpen(true)}
+        onTutup={() => setSidebarOpen(false)}
+        legacyClass="rw-sidebar"
+      >
           {/* ══ BERANDA ══ */}
           {activeMenu === 'beranda' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -1077,7 +761,7 @@ export default function RwDashboard() {
                       padding: '7px 14px',
                       minHeight: 40,
                       borderRadius: 8,
-                      border: `1.5px solid ${filterRT === rt ? '#0b3fa8' : '#a9c7f0'}`,
+                      border: `1.5px solid ${filterRT === rt ? '#0b3fa8' : '#72879f'}`,
                       background: filterRT === rt ? '#0b3fa8' : '#fff',
                       color: filterRT === rt ? '#fff' : '#374151',
                       fontSize: 12,
@@ -1269,7 +953,7 @@ export default function RwDashboard() {
                         padding: '7px 13px',
                         minHeight: 40,
                         borderRadius: 8,
-                        border: `1.5px solid ${filterRT === rt ? '#0b3fa8' : '#a9c7f0'}`,
+                        border: `1.5px solid ${filterRT === rt ? '#0b3fa8' : '#72879f'}`,
                         background: filterRT === rt ? '#0b3fa8' : '#fff',
                         color: filterRT === rt ? '#fff' : '#374151',
                         fontSize: 12,
@@ -1444,8 +1128,7 @@ export default function RwDashboard() {
               </div>
             </div>
           )}
-        </main>
-      </div>
+      </DashboardShell>
 
       {/* Scrim mobile — tutup sidebar saat diketuk */}
       <div

@@ -2,7 +2,7 @@
   --text: #111827;
   --text-h: #111827;
   --bg: #f0f6ff;
-  --border: #a9c7f0;
+  --border: #72879f;
   --code-bg: #f4f3ec;
   --accent: #aa3bff;
   --accent-bg: rgba(170, 59, 255, 0.1);
@@ -60,7 +60,7 @@ textarea::placeholder {
    nilainya ada di atribut style tetapi computed-nya tetap abu-abu, jadi
    pengguna tidak pernah melihat tanda errornya. */
 :where(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea) {
-  border-color: #7d93af;
+  border-color: #72879f;
 }
 /* Komponen yang menandai isian tidak valid menang atas warna dasar di atas. */
 [aria-invalid='true'],

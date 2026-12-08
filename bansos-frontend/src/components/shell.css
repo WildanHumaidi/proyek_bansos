@@ -1,0 +1,543 @@
+/* ─── Shell Dashboard ────────────────────────────────────────────────────────
+   Empat dashboard (Admin, RW, RT, Warga) sebelumnya menulis ulang sidebar,
+   header, dan area konten masing-masing, dengan lebar 248/252 px, header 64 px,
+   dan warna yang sedikit berbeda. File ini menetapkan satu kerangka.
+
+   Dasarnya <SectionShell>, dipakai lewat <DashboardShell>. Aturan mobile
+   (sidebar jadi overlay, header 56 px, padding 12 px) sudah ada di
+   index.css dan tetap berlaku karena memakai class `.rt-sidebar`,
+   `.admin-sidebar`, `.rw-sidebar` yang sama. Kelas itu TIDAK diganti nama:
+   mengganti nama akan memutus media query yang sudah teruji di HP 360 px.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* ── Kerangka ────────────────────────────────────────────────────────────── */
+.bh-shell {
+  display: flex;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--bh-canvas);
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────────── */
+.bh-side {
+  width: 252px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bh-paper);
+  border-right: 1px solid var(--bh-line);
+}
+
+/* Merek: satu baris biru tua, bukan gradien ungu-biru (anti-slop gate 2a).
+   Gradien lama #0b3fa8 -> #062b6e masih biru; ia dipertahankan karena itu
+   warna yang sudah dikenali petugas, tetapi sudutnya dihilangkan supaya
+   tidak terbaca sebagai "gradient SaaS" generik. */
+.bh-side__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--bh-s-3);
+  padding: var(--bh-s-4) var(--bh-s-4) var(--bh-s-3);
+  border-bottom: 1px solid var(--bh-line);
+}
+.bh-side__mark {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--bh-r-control);
+  background: var(--bh-accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bh-side__name {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  color: var(--bh-ink);
+  line-height: 1.1;
+}
+.bh-side__name em {
+  font-style: normal;
+  color: var(--bh-accent);
+}
+/* Sub-judul peran: kalimat biasa, bukan kapital ber-tracking. */
+.bh-side__role {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bh-ink-4);
+  margin-top: 2px;
+}
+
+/* Kartu pengguna. Foto/inisial + nama + wilayah, satu blok. */
+.bh-side__user {
+  display: flex;
+  align-items: center;
+  gap: var(--bh-s-3);
+  padding: var(--bh-s-3) var(--bh-s-4);
+  border-bottom: 1px solid var(--bh-line);
+}
+.bh-side__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--bh-r-control);
+  background: var(--bh-accent-soft);
+  color: var(--bh-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.bh-side__meta {
+  min-width: 0;
+  flex: 1;
+}
+.bh-side__nama {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bh-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bh-side__wilayah {
+  font-size: 11px;
+  color: var(--bh-ink-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Navigasi. Butir aktif ditandai tiga hal sekaligus — latar, warna teks, dan
+   bilah kiri — supaya tidak bergantung pada warna saja (WCAG 1.4.1). */
+.bh-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--bh-s-3) var(--bh-s-2);
+}
+.bh-nav__label {
+  padding: var(--bh-s-2) var(--bh-s-3) var(--bh-s-1);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bh-ink-4);
+}
+.bh-nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--bh-s-3);
+  width: 100%;
+  min-height: 40px;
+  padding: var(--bh-s-2) var(--bh-s-3);
+  border: 0;
+  border-radius: var(--bh-r-control);
+  background: transparent;
+  color: var(--bh-ink-2);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--bh-dur-1) var(--bh-ease),
+    color var(--bh-dur-1) var(--bh-ease);
+}
+.bh-nav__item:hover {
+  background: var(--bh-canvas);
+  color: var(--bh-ink);
+}
+.bh-nav__item[aria-current='page'] {
+  background: var(--bh-accent-soft);
+  color: var(--bh-accent);
+  font-weight: 800;
+}
+.bh-nav__item[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--bh-accent);
+}
+.bh-nav__item .material-symbols-outlined {
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+/* Kaki sidebar: aksi akun. */
+.bh-side__foot {
+  border-top: 1px solid var(--bh-line);
+  padding: var(--bh-s-3) var(--bh-s-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ── Kolom kanan ─────────────────────────────────────────────────────────── */
+.bh-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.bh-head {
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--bh-s-3);
+  padding: 0 var(--bh-s-7);
+  background: var(--bh-paper);
+  border-bottom: 1px solid var(--bh-line);
+}
+.bh-head__title {
+  min-width: 0;
+  flex: 1;
+}
+.bh-head__title h1 {
+  font-size: var(--bh-t-md);
+  font-weight: 800;
+  color: var(--bh-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bh-head__sub {
+  font-size: 12px;
+  color: var(--bh-ink-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bh-head__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--bh-s-2);
+  flex: 0 0 auto;
+}
+
+/* Konteks di antara judul dan tombol. Selalu satu baris, dipotong dengan
+   elipsis: ini informasi sekunder, bukan hal yang perlu dibaca penuh. */
+.bh-head__konteks {
+  display: flex;
+  align-items: center;
+  gap: var(--bh-s-2);
+  margin-left: auto;
+  min-width: 0;
+  max-width: 42%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bh-ink-3);
+}
+.bh-head__konteks > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  .bh-head__konteks {
+    display: none;
+  }
+}
+
+.bh-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--bh-s-7);
+  background: var(--bh-canvas);
+}
+
+/* Burger: hanya ada di HP. Aturan `display` diatur media query di index.css
+   lewat kelas `.rt-burger`/`.admin-burger` yang tetap dipasang. */
+.bh-burger {
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--bh-r-control);
+  border: 1px solid var(--bh-line-strong);
+  background: var(--bh-paper);
+  color: var(--bh-accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.bh-burger:hover {
+  background: var(--bh-accent-soft);
+}
+
+/* Lapisan gelap saat sidebar terbuka di HP. */
+.bh-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 18, 32, 0.45);
+  z-index: 190;
+  border: 0;
+  padding: 0;
+}
+
+/* ── Kartu statistik ─────────────────────────────────────────────────────── */
+.bh-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bh-s-1);
+  padding: var(--bh-s-4);
+  background: var(--bh-paper);
+  border: 1px solid var(--bh-line);
+  border-radius: var(--bh-r-card);
+  box-shadow: var(--bh-shadow-1);
+  text-align: left;
+  min-width: 0;
+}
+button.bh-stat {
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    border-color var(--bh-dur-1) var(--bh-ease),
+    box-shadow var(--bh-dur-2) var(--bh-ease),
+    transform var(--bh-dur-1) var(--bh-ease);
+}
+button.bh-stat:hover {
+  border-color: var(--bh-accent);
+  box-shadow: var(--bh-shadow-2);
+  transform: translateY(-1px);
+}
+.bh-stat__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bh-s-2);
+}
+.bh-stat__label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bh-ink-3);
+}
+.bh-stat__ikon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--bh-r-control);
+  background: var(--bh-accent-soft);
+  color: var(--bh-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bh-stat__value {
+  font-size: clamp(1.55rem, 1.2rem + 1vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--bh-ink);
+  line-height: 1.05;
+}
+.bh-stat__sub {
+  font-size: 11.5px;
+  color: var(--bh-ink-4);
+  min-width: 0;
+}
+
+/* ── Panel / bagian ──────────────────────────────────────────────────────── */
+.bh-panel {
+  background: var(--bh-paper);
+  border: 1px solid var(--bh-line);
+  border-radius: var(--bh-r-card);
+  box-shadow: var(--bh-shadow-1);
+  min-width: 0;
+}
+.bh-panel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--bh-s-3);
+  padding: var(--bh-s-4) var(--bh-s-5);
+  border-bottom: 1px solid var(--bh-line);
+  flex-wrap: wrap;
+}
+.bh-panel__title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--bh-ink);
+  min-width: 0;
+  flex: 1;
+}
+.bh-panel__body {
+  padding: var(--bh-s-5);
+}
+
+/* ── Tabel ───────────────────────────────────────────────────────────────── */
+.bh-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.bh-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bh-ink-3);
+  background: var(--bh-canvas);
+  border-bottom: 1px solid var(--bh-line);
+  white-space: nowrap;
+}
+.bh-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--bh-line);
+  color: var(--bh-ink-2);
+  vertical-align: middle;
+}
+.bh-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.bh-table tbody tr:hover td {
+  background: #fafcff;
+}
+
+/* ── Lencana status ──────────────────────────────────────────────────────── */
+.bh-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 1px 9px;
+  border-radius: var(--bh-r-chip);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bh-badge--ok {
+  background: var(--bh-ok-soft);
+  color: var(--bh-ok);
+}
+.bh-badge--warn {
+  background: var(--bh-warn-soft);
+  color: var(--bh-warn);
+}
+.bh-badge--danger {
+  background: var(--bh-danger-soft);
+  color: var(--bh-danger);
+}
+.bh-badge--info {
+  background: var(--bh-accent-soft);
+  color: var(--bh-accent);
+}
+.bh-badge--muted {
+  background: var(--bh-canvas-2);
+  color: var(--bh-ink-3);
+}
+
+/* ── Isian ───────────────────────────────────────────────────────────────── */
+.bh-input,
+.bh-select,
+.bh-textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--bh-line-strong);
+  border-radius: var(--bh-r-control);
+  background: var(--bh-paper);
+  font-family: inherit;
+  font-size: var(--bh-t-sm);
+  color: var(--bh-ink);
+  transition:
+    border-color var(--bh-dur-1) var(--bh-ease),
+    box-shadow var(--bh-dur-1) var(--bh-ease);
+}
+/* Fokus memakai cincin ganda: outline untuk keyboard, shadow halus untuk
+   klik. Keduanya tidak bergantung pada warna latar. */
+.bh-input:focus,
+.bh-select:focus,
+.bh-textarea:focus {
+  outline: none;
+  border-color: var(--bh-accent);
+  box-shadow: 0 0 0 3px rgba(11, 63, 168, 0.14);
+}
+.bh-input[aria-invalid='true'],
+.bh-textarea[aria-invalid='true'] {
+  border-color: var(--bh-danger);
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+}
+.bh-input:disabled,
+.bh-select:disabled,
+.bh-textarea:disabled {
+  background: var(--bh-canvas);
+  color: var(--bh-ink-4);
+  cursor: not-allowed;
+}
+
+/* ── Kosong / memuat ─────────────────────────────────────────────────────── */
+.bh-kosong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bh-s-2);
+  padding: var(--bh-s-9) var(--bh-s-5);
+  text-align: center;
+  color: var(--bh-ink-4);
+}
+.bh-kosong__judul {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bh-ink-2);
+}
+.bh-kosong__isi {
+  font-size: 13px;
+  max-width: 42ch;
+}
+
+/* ── Responsif ───────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .bh-side {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 200;
+    max-width: 84vw;
+    transform: translateX(-102%);
+    transition: transform var(--bh-dur-3) var(--bh-ease);
+    border-right: 1px solid var(--bh-line);
+  }
+  /* Sidebar terbuka dikenali dari dua penanda: atribut data-open (shell baru)
+     dan class `.open` (dashboard lama yang belum dipindah ke shell). Keduanya
+     menghasilkan tampilan yang sama, jadi halaman bisa dimigrasi satu per satu
+     tanpa ada yang setengah jalan. */
+  .bh-side[data-open='true'],
+  .bh-side.open {
+    transform: translateX(0);
+    box-shadow: var(--bh-shadow-2);
+  }
+  .bh-head {
+    height: 56px;
+    padding: 0 var(--bh-s-3);
+  }
+  .bh-content {
+    padding: var(--bh-s-4) var(--bh-s-3);
+  }
+  .bh-burger {
+    display: inline-flex !important;
+  }
+  /* Aksi header yang lebih dari dua harus turun baris, bukan memaksa judul
+     jadi nol lebar. Pelajaran dari dashboard RW: tiga tombol di header 360 px
+     mendorong tombol terakhir keluar layar. */
+  .bh-head {
+    flex-wrap: wrap;
+    row-gap: var(--bh-s-2);
+  }
+  .bh-head__actions {
+    width: 100%;
+  }
+  .bh-head__actions > * {
+    flex: 1 1 0;
+    min-height: 42px;
+    justify-content: center;
+  }
+}

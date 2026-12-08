@@ -1,0 +1,269 @@
+/* ─── BansosHub Design System ────────────────────────────────────────────────
+   Satu tempat untuk warna, tipografi, jarak, radius, dan gerak. Semua halaman
+   (landing, login, register, 4 dashboard, ganti password, diagnosa) membaca
+   token dari sini, jadi satu nilai cukup diubah di satu tempat.
+
+   Kenapa file terpisah dari index.css: index.css berisi aturan fungsional
+   (tabel jadi kartu di HP, cetak A4, fokus keyboard). File ini murni bahasa
+   visual. Pemisahan itu membuat aturan cetak/HP tidak perlu dibaca ulang tiap
+   kali tema berubah.
+
+   Dipanggil dari main.jsx SEBELUM index.css supaya aturan fungsional tetap
+   menang saat keduanya menyentuh elemen yang sama.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── Warna inti ──────────────────────────────────────────────────────────
+     Biru tua sebagai aksen, bukan biru terang: teks putih di atas #0b3fa8
+     lulus WCAG AA (kontras 7.4:1) sementara #2563eb hanya 4.5:1. Aksen kedua
+     (amber) dipakai HANYA untuk status menunggu — bukan untuk aksen dekoratif,
+     supaya warna selalu punya arti. */
+  --bh-ink: #0b1220;
+  --bh-ink-2: #1e293b;
+  --bh-ink-3: #475569;
+  /* S1 — #64748b hanya 4.43:1 di atas --bh-canvas (gagal ambang 4.5 untuk teks
+     kecil). #5b6b80 = 5.07:1 di atas canvas, 5.9:1 di atas putih. */
+  --bh-ink-4: #5b6b80;
+
+  --bh-paper: #ffffff;
+  --bh-canvas: #f4f7fc;
+  --bh-canvas-2: #eaf1fb;
+
+  --bh-accent: #0b3fa8;
+  --bh-accent-hover: #082f80;
+  --bh-accent-soft: #e6eefc;
+  --bh-accent-ink: #ffffff;
+
+  --bh-warn: #b45309;
+  --bh-warn-soft: #fef3c7;
+  --bh-ok: #15803d;
+  --bh-ok-soft: #dcfce7;
+  --bh-danger: #b91c1c;
+  --bh-danger-soft: #fee2e2;
+
+  --bh-line: #d7e2f0;
+  /* S1 — #a9c7f0 hanya 1.73:1 di atas putih (batas kontrol butuh 3:1).
+     #72879f = 3.70:1 di atas putih, 3.44:1 di atas canvas; tetap cukup redup
+     untuk batas, bukan teks. */
+  --bh-line-strong: #72879f;
+
+  /* ── Tipografi ───────────────────────────────────────────────────────────
+     Plus Jakarta Sans untuk teks (sudah self-hosted, dipakai seluruh app).
+     Bricolage Grotesque untuk judul besar saja — landing page sudah memakainya
+     dan memuatnya 2 file woff2. Dashboard memakai Jakarta untuk judul juga:
+     memuat Bricolage di dashboard menambah 48 KB untuk keuntungan nol, karena
+     judul dashboard berukuran 16–20 px, bukan poster. */
+  --bh-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bh-font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --bh-font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Skala tipe. Dasar 15px (bukan 14px lama) karena pengguna utama aplikasi ini
+     warga lanjut usia; 15px masih muat di kartu 360px dan tabel 8 kolom.
+     clamp dipakai supaya tidak perlu media query untuk tiap ukuran. */
+  --bh-t-xs: 0.75rem;
+  --bh-t-sm: 0.8125rem;
+  --bh-t-base: 0.9375rem;
+  --bh-t-md: 1rem;
+  --bh-t-lg: clamp(1.05rem, 0.98rem + 0.35vw, 1.2rem);
+  --bh-t-xl: clamp(1.2rem, 1.05rem + 0.7vw, 1.5rem);
+  --bh-t-2xl: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
+  --bh-t-3xl: clamp(2rem, 1.35rem + 3vw, 3.4rem);
+
+  --bh-lh-tight: 1.2;
+  --bh-lh-normal: 1.55;
+  --bh-lh-loose: 1.7;
+
+  /* ── Jarak (kelipatan 4) ─────────────────────────────────────────────── */
+  --bh-s-1: 4px;
+  --bh-s-2: 8px;
+  --bh-s-3: 12px;
+  --bh-s-4: 16px;
+  --bh-s-5: 20px;
+  --bh-s-6: 24px;
+  --bh-s-7: 32px;
+  --bh-s-8: 40px;
+  --bh-s-9: 56px;
+  --bh-s-10: 72px;
+
+  /* ── Radius ──────────────────────────────────────────────────────────────
+     Satu radius per tingkat sarang: kartu 14, kontrol di dalam kartu 9,
+     chip/tag 999 (pil). Dulu nilai 7/8/10/12/14 bertabrakan tanpa aturan. */
+  --bh-r-card: 14px;
+  --bh-r-control: 9px;
+  --bh-r-chip: 999px;
+
+  /* ── Elevasi ─────────────────────────────────────────────────────────────
+     Dua tingkat saja. Bayangan lebih dari dua tingkat membuat kartu bersaing
+     satu sama lain, dan di dashboard semuanya setara. */
+  --bh-shadow-1: 0 1px 2px rgba(11, 18, 32, 0.05), 0 1px 3px rgba(11, 18, 32, 0.04);
+  --bh-shadow-2: 0 8px 24px -12px rgba(11, 18, 32, 0.22);
+
+  /* ── Gerak ───────────────────────────────────────────────────────────────
+     Hanya transform/opacity yang dianimasikan. Durasi maksimal 240 ms: lebih
+     dari itu terasa lambat di HP kelas bawah, dan aplikasi ini dipakai sambil
+     berdiri di depan rumah warga. */
+  --bh-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --bh-dur-1: 120ms;
+  --bh-dur-2: 200ms;
+  --bh-dur-3: 240ms;
+
+  /* ── Lebar kontainer ─────────────────────────────────────────────────── */
+  --bh-maxw: 1240px;
+  --bh-maxw-narrow: 720px;
+  --bh-gutter: clamp(16px, 4vw, 40px);
+}
+
+/* ── Dasar ──────────────────────────────────────────────────────────────────
+   body di sini hanya mengatur tipografi & warna. Aturan `!important` yang
+   mengunci light-mode tetap di index.css karena itu keputusan fungsional
+   (sebagian HP memaksa dark mode dan membuat tabel tak terbaca). */
+body {
+  font-family: var(--bh-font);
+  font-size: var(--bh-t-base);
+  line-height: var(--bh-lh-normal);
+  color: var(--bh-ink);
+  background: var(--bh-canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Judul: satu keluarga, satu warna, satu bobot per tingkat. */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--bh-font);
+  color: var(--bh-ink);
+  letter-spacing: -0.011em;
+  line-height: var(--bh-lh-tight);
+}
+h1 {
+  font-size: var(--bh-t-2xl);
+  font-weight: 800;
+}
+h2 {
+  font-size: var(--bh-t-xl);
+  font-weight: 700;
+}
+h3 {
+  font-size: var(--bh-t-md);
+  font-weight: 700;
+}
+
+/* Angka di tabel & kartu statistik memakai angka tabular supaya kolom tidak
+   bergeser saat nilainya berubah dari 9 ke 10. */
+.bh-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ── Kontrol dasar ──────────────────────────────────────────────────────────
+   Delapan state yang harus ada di setiap kontrol: default, hover, active,
+   focus-visible, disabled, invalid, loading (diurus komponen), read-only. */
+.bh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bh-s-2);
+  min-height: 40px;
+  padding: 0 var(--bh-s-4);
+  border-radius: var(--bh-r-control);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: var(--bh-t-sm);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--bh-dur-1) var(--bh-ease),
+    border-color var(--bh-dur-1) var(--bh-ease),
+    box-shadow var(--bh-dur-2) var(--bh-ease),
+    transform var(--bh-dur-1) var(--bh-ease);
+}
+.bh-btn:active {
+  transform: translateY(1px);
+}
+.bh-btn:disabled,
+.bh-btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.bh-btn--primary {
+  background: var(--bh-accent);
+  color: var(--bh-accent-ink);
+  box-shadow: var(--bh-shadow-1);
+}
+.bh-btn--primary:hover:not(:disabled) {
+  background: var(--bh-accent-hover);
+  box-shadow: var(--bh-shadow-2);
+}
+
+.bh-btn--ghost {
+  background: transparent;
+  color: var(--bh-accent);
+  border-color: var(--bh-line-strong);
+}
+.bh-btn--ghost:hover:not(:disabled) {
+  background: var(--bh-accent-soft);
+  border-color: var(--bh-accent);
+}
+
+.bh-btn--quiet {
+  background: transparent;
+  color: var(--bh-ink-2);
+  border-color: transparent;
+}
+.bh-btn--quiet:hover:not(:disabled) {
+  background: var(--bh-canvas-2);
+}
+
+/* ── Kartu ──────────────────────────────────────────────────────────────── */
+.bh-card {
+  background: var(--bh-paper);
+  border: 1px solid var(--bh-line);
+  border-radius: var(--bh-r-card);
+  box-shadow: var(--bh-shadow-1);
+}
+
+/* ── Kalimat bantuan & label ───────────────────────────────────────────────
+   Label TIDAK memakai huruf kapital ber-tracking (anti-slop gate 54/67): teks
+   kecil berkapital susah dibaca pengguna lanjut usia dan bikin antarmuka
+   terasa seperti poster. */
+.bh-label {
+  display: block;
+  font-size: var(--bh-t-sm);
+  font-weight: 700;
+  color: var(--bh-ink-2);
+  margin-bottom: var(--bh-s-2);
+}
+.bh-help {
+  font-size: var(--bh-t-xs);
+  color: var(--bh-ink-4);
+  line-height: var(--bh-lh-normal);
+}
+
+/* ── Fokus ────────────────────────────────────────────────────────────────
+   Cincin fokus memakai outline (bukan box-shadow) supaya tetap terlihat walau
+   elemen punya overflow:hidden atau di dalam tabel yang di-scroll. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--bh-accent);
+  outline-offset: 2px;
+}
+
+/* ── Gerak dikurangi ──────────────────────────────────────────────────────
+   Setiap animasi baru WAJIB punya blok ini. Bukan basa-basi: pasien vertigo
+   dan pengguna HP lama dengan mode hemat baterai sering menyalakan preferensi
+   ini, dan komponen react-bits tetap harus tampil (bukan hilang). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
