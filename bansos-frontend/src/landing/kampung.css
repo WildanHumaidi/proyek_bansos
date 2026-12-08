@@ -72,10 +72,12 @@
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 40;
+  /* Bilah mulai tanpa backdrop-filter. Efek blur hanya dipasang setelah
+     halaman digulir: blur yang aktif sejak awal memaksa browser mem-blur
+     ulang seluruh isi di belakangnya setiap frame, sepanjang halaman. */
   transition:
     background-color 240ms var(--lp-ease),
-    box-shadow 240ms var(--lp-ease),
-    backdrop-filter 240ms var(--lp-ease);
+    box-shadow 240ms var(--lp-ease);
 }
 
 .lp-nav--padat {
@@ -528,7 +530,11 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.9;
+  /* Gradien dua arah: cahaya biru dari kiri bawah, gelap di kanan atas.
+     Statis, tanpa shader — cukup untuk memberi kedalaman pada bagian penutup. */
+  background:
+    radial-gradient(120% 90% at 18% 110%, rgba(63, 123, 216, 0.55) 0%, rgba(63, 123, 216, 0) 62%),
+    radial-gradient(90% 70% at 92% -10%, rgba(6, 43, 110, 0.9) 0%, rgba(6, 43, 110, 0) 70%);
 }
 
 .lp-tutup__isi {

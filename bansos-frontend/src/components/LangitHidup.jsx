@@ -50,6 +50,14 @@ function Awan({ atas, skala, durasi, jeda, opasitas }) {
       {/* Satu awan terdiri dari beberapa bulatan yang saling menumpuk. Garis
           luarnya tidak digambar: di langit pucat, tepi tegas terbaca sebagai
           stiker, bukan awan. */}
+      {/* Bayangan awan dibuat dari satu lapis elips gelap di belakang, bukan
+          filter drop-shadow: hasilnya sama tapi tidak dihitung ulang tiap
+          frame saat awan bergerak. */}
+      <g fill="#d3e2f2">
+        <ellipse cx="62" cy="62" rx="46" ry="26" />
+        <ellipse cx="106" cy="50" rx="40" ry="30" />
+        <ellipse cx="148" cy="59" rx="44" ry="24" />
+      </g>
       <g fill="currentColor">
         <ellipse cx="60" cy="58" rx="46" ry="26" />
         <ellipse cx="104" cy="46" rx="40" ry="30" />

@@ -352,25 +352,12 @@ export default function LandingPage() {
       </section>
 
       {/* ── PENUTUP: aurora besar, satu ajakan ── */}
+      {/* Penutup memakai gradien statis, bukan Aurora WebGL kedua.
+          Dua canvas shader sekaligus memakan GPU sepanjang halaman digulir,
+          dan di sini aurora hanya latar gelap — nilainya tidak sebanding
+          biayanya. Satu canvas (di hero) sudah memberi kesan hidup. */}
       <section className="lp-tutup">
-        {aurora && (
-          <div className="lp-tutup__aurora" aria-hidden="true">
-            <Aurora
-              colorStops={['#0b3fa8', '#3f7bd8', '#062b6e']}
-              amplitude={1.1}
-              blend={0.6}
-              speed={0.5}
-              height={0.9}
-              glow={1.2}
-              brightness={1}
-              layers={2}
-              direction="bottom"
-              mouseInteraction={false}
-              intro={false}
-              opacity={1}
-            />
-          </div>
-        )}
+        <div className="lp-tutup__aurora" aria-hidden="true" />
         <div className="lp-wrap lp-tutup__isi">
           <h2 className="lp-tutup__judul">Lima menit. Itu saja.</h2>
           <p className="lp-tutup__isi2">Siapkan KTP untuk mengisi nama, alamat, dan RT.</p>

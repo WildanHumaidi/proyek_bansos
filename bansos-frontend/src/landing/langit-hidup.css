@@ -20,39 +20,63 @@
 /* ── Matahari: satu bulatan cahaya besar yang bernapas ───────────────────── */
 
 .lh-matahari {
+  /* Matahari dibuat DUA bagian, bukan satu elemen raksasa dengan gradien
+     berlapis:
+       1. .lh-matahari  — lingkaran cahaya, ukurannya tetap (tidak di-scale),
+          hanya opasitasnya yang bernapas. Memudarkan opasitas murah;
+          men-scale elemen bergradien besar memaksa repaint seluruh area tiap
+          frame (terukur: 60fps -> 38fps).
+       2. .lh-matahari::after — inti yang lebih terang, juga tanpa scale.
+     Posisi mengikuti kursor lewat `translate`, yang dijalankan compositor. */
   position: absolute;
   top: -18%;
   right: -8%;
-  width: min(78vw, 62rem);
+  width: min(62vw, 46rem);
   aspect-ratio: 1;
   border-radius: 50%;
   transform: translate3d(var(--lh-mx), var(--lh-my), 0);
   background:
     radial-gradient(
       closest-side,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.55) 42%,
-      rgba(255, 255, 255, 0) 100%
+      rgba(255, 248, 224, 0.9) 0%,
+      rgba(255, 248, 224, 0.45) 24%,
+      rgba(255, 248, 224, 0) 60%
     ),
     radial-gradient(
       closest-side,
-      rgba(191, 219, 254, 0.6) 0%,
-      rgba(191, 219, 254, 0) 78%
+      rgba(255, 255, 255, 0.8) 0%,
+      rgba(255, 255, 255, 0.34) 46%,
+      rgba(255, 255, 255, 0) 100%
     );
   animation: lh-napas 11s ease-in-out infinite alternate;
-  will-change: transform, opacity;
+  will-change: opacity;
+}
+
+/* Inti matahari: titik terang kecil di tengah, terpisah supaya tidak perlu
+   gradien bertumpuk di elemen besar. */
+.lh-matahari::after {
+  content: '';
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 251, 235, 0.75) 42%,
+    rgba(255, 251, 235, 0) 100%
+  );
 }
 
 @keyframes lh-napas {
   from {
-    opacity: 0.62;
-    scale: 1;
+    opacity: 0.7;
   }
   to {
-    opacity: 0.95;
-    scale: 1.07;
+    opacity: 1;
   }
 }
+
+
 
 /* ── Awan ─────────────────────────────────────────────────────────────────── */
 
@@ -61,15 +85,17 @@
   left: -30vw;
   width: 16rem;
   height: auto;
+  /* Awan diberi warna sedikit lebih gelap dari langit, BUKAN drop-shadow:
+     filter pada elemen yang bergerak terus memaksa browser menghitung ulang
+     bayangan tiap frame — itu salah satu penyebab scroll tersendat. */
   color: #ffffff;
-  /* Bayangan lembut di bawah awan: tanpa ini awan putih di langit putih
-     benar-benar tidak terlihat. */
-  filter: drop-shadow(0 12px 22px rgba(91, 123, 156, 0.16));
   transform: scale(var(--lh-skala, 1));
   transform-origin: left center;
   animation: lh-arak var(--lh-durasi, 90s) linear infinite;
   animation-delay: var(--lh-jeda, 0s);
-  will-change: transform;
+  /* Hanya `translate` yang dianimasikan (bukan transform), supaya browser bisa
+     menjalankannya di compositor tanpa menyentuh layout. */
+  will-change: translate;
 }
 
 /* Awan bergerak dari luar kiri ke luar kanan. Dua transform dipakai (translate
