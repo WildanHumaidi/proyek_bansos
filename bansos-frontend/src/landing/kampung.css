@@ -556,6 +556,10 @@
 
 .lp-tutup__judul {
   margin: 0;
+  /* Judul ini duduk di atas panel biru gelap. Tanpa warna eksplisit ia
+     mewarisi `h2 { color: var(--text-h) }` global dan nyaris tak terbaca
+     (kontras ~1:1). */
+  color: #fff;
   font-family: var(--lp-display);
   font-weight: 800;
   font-size: var(--lp-t-xl);

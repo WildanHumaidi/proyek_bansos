@@ -8,11 +8,11 @@ import LangitHidup from '../components/LangitHidup';
 import { IconArrow, IconChevron, IconLogin, IconUserPlus } from '../landing/Icons';
 import { GambarFormulir, GambarTimbangan, GambarLiniMasa } from '../landing/gambar-kartu';
 import {
-  GaleriKampung,
-  GaleriMusyawarah,
-  GaleriRumah,
-  GaleriPapan,
-  GaleriDokumen,
+  GaleriDaftarIsi,
+  GaleriVerifikasi,
+  GaleriHitungSaw,
+  GaleriPeringkat,
+  GaleriDanaDiterima,
 } from '../landing/gambar-galeri';
 import '../landing/kampung.css';
 import '../landing/kartu.css';
@@ -43,13 +43,15 @@ const PITA = [
   'Gratis',
 ];
 
-/* Galeri: lima adegan, mulai dari yang paling "kampung", berakhir di dokumen. */
+/* Galeri: lima adegan yang persis mengikuti alur sistem — dari warga mengisi
+   kuesioner sampai dana diterima. Setiap judul harus benar terhadap sistem,
+   bukan sekadar enak dibaca. */
 const GALERI = [
-  { id: 'kampung', judul: 'Kampung RW 08', Gambar: GaleriKampung },
-  { id: 'musyawarah', judul: 'Musyawarah pengurus', Gambar: GaleriMusyawarah },
-  { id: 'rumah', judul: 'Rumah warga', Gambar: GaleriRumah },
-  { id: 'papan', judul: 'Papan pengumuman', Gambar: GaleriPapan },
-  { id: 'dokumen', judul: 'Dokumen diserahkan', Gambar: GaleriDokumen },
+  { id: 'daftar', judul: 'Daftar, lalu isi 10 kriteria', Gambar: GaleriDaftarIsi },
+  { id: 'verifikasi', judul: 'Diperiksa Ketua RT', Gambar: GaleriVerifikasi },
+  { id: 'saw', judul: 'Dihitung dengan metode SAW', Gambar: GaleriHitungSaw },
+  { id: 'peringkat', judul: 'Keputusan & peringkat', Gambar: GaleriPeringkat },
+  { id: 'dana', judul: 'Dana diterima, tetap bisa mengadu', Gambar: GaleriDanaDiterima },
 ];
 
 /* Tiga kartu ini menjawab tiga hal yang benar-benar dilakukan sistem:
@@ -443,12 +445,12 @@ export default function LandingPage() {
         </section>
       )}
 
-      {/* ── GALERI: lima gambar lebar bergeser sendiri ──
+      {/* ── GALERI: lima adegan yang mengikuti alur sistem ──
           aria-label memberi tahu pembaca layar bahwa ini deretan gambar; tiap
           bingkai membawa keterangan sendiri. */}
-      <section className="lp-galeri" aria-label="Suasana layanan">
+      <section className="lp-galeri" aria-label="Alur layanan, dari pengajuan sampai dana">
         <div className="lp-wrap lp-galeri__kepala">
-          <h2 className="lp-galeri__judul">Dari kampung ke dokumen</h2>
+          <h2 className="lp-galeri__judul">Dari pengajuan ke dana</h2>
         </div>
         <div className="lp-galeri__trek">
           {[...GALERI, ...GALERI].map((g, i) => (
