@@ -1,0 +1,163 @@
+/* ─── Langit hidup ──────────────────────────────────────────────────────────
+   Awan yang berarak, burung yang menyeberang, dan matahari yang bernapas.
+   Semuanya bergerak sendiri — tidak menunggu kursor.
+
+   Semua nilai warna diambil dari langit hero yang sudah ada (#eef4fd →
+   #f4f7fc → #e3ecfa) supaya tidak terlihat sebagai lapisan tempelan.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.lh-langit {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  /* Titik cahaya mengikuti kursor; nilai ini ditulis oleh JS. */
+  --lh-mx: 0px;
+  --lh-my: 0px;
+}
+
+/* ── Matahari: satu bulatan cahaya besar yang bernapas ───────────────────── */
+
+.lh-matahari {
+  position: absolute;
+  top: -18%;
+  right: -8%;
+  width: min(78vw, 62rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate3d(var(--lh-mx), var(--lh-my), 0);
+  background:
+    radial-gradient(
+      closest-side,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.55) 42%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    radial-gradient(
+      closest-side,
+      rgba(191, 219, 254, 0.6) 0%,
+      rgba(191, 219, 254, 0) 78%
+    );
+  animation: lh-napas 11s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes lh-napas {
+  from {
+    opacity: 0.62;
+    scale: 1;
+  }
+  to {
+    opacity: 0.95;
+    scale: 1.07;
+  }
+}
+
+/* ── Awan ─────────────────────────────────────────────────────────────────── */
+
+.lh-awan {
+  position: absolute;
+  left: -30vw;
+  width: 16rem;
+  height: auto;
+  color: #ffffff;
+  /* Bayangan lembut di bawah awan: tanpa ini awan putih di langit putih
+     benar-benar tidak terlihat. */
+  filter: drop-shadow(0 12px 22px rgba(91, 123, 156, 0.16));
+  transform: scale(var(--lh-skala, 1));
+  transform-origin: left center;
+  animation: lh-arak var(--lh-durasi, 90s) linear infinite;
+  animation-delay: var(--lh-jeda, 0s);
+  will-change: transform;
+}
+
+/* Awan bergerak dari luar kiri ke luar kanan. Dua transform dipakai (translate
+   lalu scale) supaya ukurannya tetap konsisten sepanjang perjalanan. */
+@keyframes lh-arak {
+  from {
+    translate: -20vw 0;
+  }
+  to {
+    translate: 130vw 0;
+  }
+}
+
+/* ── Burung ───────────────────────────────────────────────────────────────── */
+
+.lh-burung {
+  position: absolute;
+  left: -12vw;
+  width: 3.2rem;
+  color: #5b7b9c;
+  opacity: 0.55;
+  transform: scale(var(--lh-skala, 1));
+  transform-origin: left center;
+  animation: lh-lintas var(--lh-durasi, 28s) linear infinite;
+  animation-delay: var(--lh-jeda, 0s);
+  will-change: translate;
+}
+
+@keyframes lh-lintas {
+  from {
+    translate: -10vw 0;
+  }
+  40% {
+    translate: 45vw -2vw;
+  }
+  100% {
+    translate: 125vw 1.5vw;
+  }
+}
+
+/* Sayap mengepak: gambar yang sama diskalakan vertikal, cukup untuk tiga burung
+   kecil di kejauhan. */
+.lh-burung__sayap {
+  animation: lh-kepak 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes lh-kepak {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1 0.55;
+  }
+}
+
+/* ── Gerak dikurangi: semua berhenti di tempat, tidak ada yang hilang ────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-matahari,
+  .lh-awan,
+  .lh-burung,
+  .lh-burung__sayap {
+    animation: none;
+  }
+
+  .lh-awan {
+    translate: 22vw 0;
+  }
+
+  .lh-burung {
+    translate: 30vw 0;
+  }
+}
+
+/* Di HP, awan besar bikin layar terasa sesak; sisakan tiga yang paling kecil. */
+@media (max-width: 640px) {
+  .lh-langit .lh-awan:nth-of-type(n + 5) {
+    display: none;
+  }
+
+  .lh-awan {
+    width: 11rem;
+  }
+
+  .lh-matahari {
+    width: 130vw;
+    right: -40%;
+  }
+}

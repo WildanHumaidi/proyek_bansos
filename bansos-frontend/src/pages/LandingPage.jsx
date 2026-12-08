@@ -4,8 +4,18 @@ import { getUser } from '../lib/api';
 import Aurora from '../components/Aurora';
 import CountUp from '../components/CountUp';
 import { pakaiAurora } from '../components/pakaiAurora';
+import LangitHidup from '../components/LangitHidup';
 import { IconArrow, IconChevron, IconLogin, IconUserPlus } from '../landing/Icons';
+import { GambarFormulir, GambarTimbangan, GambarLiniMasa } from '../landing/gambar-kartu';
+import {
+  GaleriKampung,
+  GaleriMusyawarah,
+  GaleriRumah,
+  GaleriPapan,
+  GaleriDokumen,
+} from '../landing/gambar-galeri';
 import '../landing/kampung.css';
+import '../landing/kartu.css';
 
 /* ─── Landing: kampung yang hidup ───────────────────────────────────────────
    Arah desain: VISUAL DULU.
@@ -29,10 +39,19 @@ const PITA = [
   'Gratis',
 ];
 
+/* Galeri: lima adegan, mulai dari yang paling "kampung", berakhir di dokumen. */
+const GALERI = [
+  { id: 'kampung', judul: 'Kampung RW 08', Gambar: GaleriKampung },
+  { id: 'musyawarah', judul: 'Musyawarah pengurus', Gambar: GaleriMusyawarah },
+  { id: 'rumah', judul: 'Rumah warga', Gambar: GaleriRumah },
+  { id: 'papan', judul: 'Papan pengumuman', Gambar: GaleriPapan },
+  { id: 'dokumen', judul: 'Dokumen diserahkan', Gambar: GaleriDokumen },
+];
+
 const KARTU = [
-  { ikon: 'assignment_ind', judul: 'Daftar mandiri', isi: 'Isi sendiri dari HP.' },
-  { ikon: 'balance', judul: 'Nilai yang sama', isi: 'Kriteria identik tiap warga.' },
-  { ikon: 'track_changes', judul: 'Pantau status', isi: 'Lihat prosesnya kapan saja.' },
+  { Gambar: GambarFormulir, judul: 'Daftar mandiri', isi: 'Isi sendiri dari HP.' },
+  { Gambar: GambarTimbangan, judul: 'Nilai yang sama', isi: 'Kriteria identik tiap warga.' },
+  { Gambar: GambarLiniMasa, judul: 'Pantau status', isi: 'Lihat prosesnya kapan saja.' },
 ];
 
 const FAQ = [
@@ -231,6 +250,8 @@ export default function LandingPage() {
           data-lp-lapis="3.4"
         />
 
+        <LangitHidup refLangit={heroRef} />
+
         <div className="lp-wrap lp-hero__isi">
           <h1 className="lp-hero__judul">
             Bansos tanpa{' '}
@@ -302,15 +323,30 @@ export default function LandingPage() {
               style={{ transitionDelay: `${i * 90}ms` }}
             >
               <div className="lp-kartu__gambar" aria-hidden="true">
-                <span className="lp-kartu__ikon">
-                  <span className="material-symbols-outlined">{k.ikon}</span>
-                </span>
+                <k.Gambar />
               </div>
               <div className="lp-kartu__teks">
                 <h2 className="lp-kartu__judul">{k.judul}</h2>
                 <p className="lp-kartu__isi">{k.isi}</p>
               </div>
             </article>
+          ))}
+        </div>
+      </section>
+
+      {/* ── GALERI: lima gambar lebar bergeser sendiri ──
+          aria-label memberi tahu pembaca layar bahwa ini deretan gambar; tiap
+          bingkai membawa keterangan sendiri. */}
+      <section className="lp-galeri" aria-label="Suasana layanan">
+        <div className="lp-wrap lp-galeri__kepala">
+          <h2 className="lp-galeri__judul">Dari kampung ke dokumen</h2>
+        </div>
+        <div className="lp-galeri__trek">
+          {[...GALERI, ...GALERI].map((g, i) => (
+            <figure className="lp-bingkai" key={`${g.id}-${i}`}>
+              <g.Gambar />
+              <figcaption className="lp-bingkai__label">{g.judul}</figcaption>
+            </figure>
           ))}
         </div>
       </section>

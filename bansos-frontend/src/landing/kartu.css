@@ -1,0 +1,431 @@
+/* ─── CSS kartu bergambar + galeri ──────────────────────────────────────────
+   Menggantikan blok kartu bergradien: sekarang setiap kartu berisi ilustrasi
+   SVG penuh (gambar-kartu.jsx) yang bagian-bagiannya bergerak sendiri, plus
+   satu galeri gambar lebar.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* ── Kartu ────────────────────────────────────────────────────────────────── */
+
+.lp-kartu__gambar {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #e3eefb;
+}
+
+.lk-gambar {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Bagian-bagian ilustrasi kartu. Semuanya bergerak pelan dan terus-menerus,
+   dengan tempo berbeda supaya kartu tidak terasa sebagai animasi yang sama
+   diulang tiga kali. */
+
+/* Formulir: baris isian terisi bergantian, seperti sedang diketik. */
+.lk-isi {
+  transform-origin: left center;
+  animation: lk-terisi 5.4s ease-in-out infinite;
+}
+
+@keyframes lk-terisi {
+  0%,
+  12% {
+    opacity: 0.25;
+    scale: 0.35 1;
+  }
+  34%,
+  78% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  92%,
+  100% {
+    opacity: 0.25;
+    scale: 0.35 1;
+  }
+}
+
+/* Tombol kirim: berdenyut sekali tiap siklus, seperti ditekan. */
+.lk-tombol {
+  transform-origin: center;
+  animation: lk-tekan 5.4s ease-in-out infinite;
+}
+
+@keyframes lk-tekan {
+  0%,
+  62% {
+    scale: 1;
+  }
+  70% {
+    scale: 0.94;
+  }
+  78%,
+  100% {
+    scale: 1;
+  }
+}
+
+/* Timbangan: dua piring bergerak berlawanan lalu berhenti sejajar. */
+.lk-piring-kiri {
+  animation: lk-turun 6s ease-in-out infinite;
+}
+
+.lk-piring-kanan {
+  animation: lk-naik 6s ease-in-out infinite;
+}
+
+@keyframes lk-turun {
+  0%,
+  100% {
+    translate: 0 -7px;
+  }
+  45%,
+  60% {
+    translate: 0 7px;
+  }
+}
+
+@keyframes lk-naik {
+  0%,
+  100% {
+    translate: 0 7px;
+  }
+  45%,
+  60% {
+    translate: 0 -7px;
+  }
+}
+
+/* Garis kesejajaran muncul saat kedua piring sudah rata. */
+.lk-rata {
+  transform-origin: left center;
+  animation: lk-rata 6s ease-in-out infinite;
+}
+
+@keyframes lk-rata {
+  0%,
+  40% {
+    opacity: 0;
+    scale: 0 1;
+  }
+  55%,
+  88% {
+    opacity: 0.85;
+    scale: 1 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0 1;
+  }
+}
+
+/* Garis waktu: jejak tumbuh, titik menyala berurutan. */
+.lk-jejak {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: lk-jejak 5s ease-in-out infinite;
+}
+
+@keyframes lk-jejak {
+  0% {
+    stroke-dashoffset: 420;
+  }
+  55%,
+  88% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 420;
+  }
+}
+
+.lk-titik {
+  transform-origin: center;
+  animation: lk-nyala 5s ease-in-out infinite;
+}
+
+@keyframes lk-nyala {
+  0%,
+  20% {
+    opacity: 0.35;
+    scale: 0.8;
+  }
+  45%,
+  85% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0.35;
+    scale: 0.8;
+  }
+}
+
+/* Kartu status: melayang masuk saat jejak selesai. */
+.lk-kartu-status {
+  animation: lk-muncul 5s ease-in-out infinite;
+}
+
+@keyframes lk-muncul {
+  0%,
+  45% {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  62%,
+  88% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* ── Galeri: lima gambar lebar, bergeser sendiri ─────────────────────────── */
+
+.lp-galeri {
+  position: relative;
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+  background: var(--lp-paper);
+  overflow: hidden;
+}
+
+.lp-galeri__kepala {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.lp-galeri__judul {
+  margin: 0;
+  font-family: var(--lp-display);
+  font-weight: 800;
+  font-size: var(--lp-t-xl);
+  letter-spacing: -0.025em;
+}
+
+.lp-galeri__trek {
+  display: flex;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  width: max-content;
+  animation: lp-galeri-geser 64s linear infinite;
+}
+
+.lp-galeri:hover .lp-galeri__trek {
+  animation-play-state: paused;
+}
+
+@keyframes lp-galeri-geser {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Bingkai gambar: sudut membulat, garis tipis, gambar memenuhi. */
+.lp-bingkai {
+  position: relative;
+  flex: none;
+  width: clamp(15rem, 30vw, 24rem);
+  aspect-ratio: 3 / 2;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #e3eefb;
+  border: 1px solid rgba(11, 18, 32, 0.07);
+  box-shadow: 0 16px 36px -30px rgba(11, 18, 32, 0.5);
+}
+
+.lp-bingkai svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Keterangan di dalam bingkai: satu baris kecil, di bawah. */
+.lp-bingkai__label {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 0.65rem 0.85rem;
+  font-size: var(--lp-t-sm);
+  font-weight: 700;
+  color: var(--lp-ink);
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+}
+
+/* ── Gerak dikurangi: semua ilustrasi berhenti di keadaan akhirnya ───────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .lk-isi,
+  .lk-tombol,
+  .lk-piring-kiri,
+  .lk-piring-kanan,
+  .lk-rata,
+  .lk-jejak,
+  .lk-titik,
+  .lk-kartu-status,
+  .lp-galeri__trek {
+    animation: none;
+  }
+
+  .lk-isi {
+    opacity: 1;
+    scale: 1 1;
+  }
+
+  .lk-rata,
+  .lk-kartu-status {
+    opacity: 1;
+  }
+
+  .lk-jejak {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Di HP, kartu tetap satu kolom dan galeri lebih rapat. */
+@media (max-width: 860px) {
+  .lp-bingkai {
+    width: 14rem;
+  }
+}
+
+/* ── Gerak pada ilustrasi galeri ────────────────────────────────────────────
+   Sebelumnya gambar galeri diam saja — itu yang membuat deretnya terasa kaku.
+   Sekarang tiap bingkai punya gerak kecil yang terus berjalan: matahari
+   bernapas, asap cerobong naik, dan lembar pengumuman bergoyang pelan. */
+
+.lp-bingkai svg {
+  /* Transform-origin tengah untuk semua animasi di bawah. */
+  transform-origin: center;
+}
+
+/* Awan/atmosfer di dalam bingkai: satu lapisan cahaya yang bergerak pelan,
+   dipasang lewat pseudo-element di bingkai supaya tidak perlu elemen tambahan
+   di dalam setiap SVG. */
+.lp-bingkai::after {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0) 70%
+  );
+  animation: lp-bingkai-cahaya 14s ease-in-out infinite alternate;
+  mix-blend-mode: soft-light;
+}
+
+@keyframes lp-bingkai-cahaya {
+  from {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: translate3d(7%, 5%, 0) scale(1.18);
+    opacity: 0.9;
+  }
+}
+
+/* Keterangan bingkai: muncul dari bawah saat bingkai masuk layar. */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-bingkai__label {
+    animation: lp-label-muncul 1ms both;
+  }
+}
+
+@keyframes lp-label-muncul {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-bingkai::after {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
+
+/* ── Gerak di dalam ilustrasi galeri ────────────────────────────────────────
+   Tiga gerak kecil yang terus berjalan di dalam gambar. Tanpa ini, deret
+   bingkai terasa seperti gambar tempel yang diparkir. */
+
+.gk-matahari {
+  animation: gk-napas 9s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+@keyframes gk-napas {
+  from {
+    opacity: 0.7;
+    scale: 1;
+  }
+  to {
+    opacity: 1;
+    scale: 1.12;
+  }
+}
+
+/* Asap cerobong: naik lalu memudar, lalu terulang. */
+.gk-asap {
+  animation: gk-naik 7s ease-out infinite;
+}
+
+@keyframes gk-naik {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.7;
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    translate: -10px -34px;
+    scale: 1.25;
+  }
+}
+
+/* Kertas pengumuman: bergoyang sangat pelan, seperti tertiup angin. */
+.gk-kertas {
+  animation: gk-goyang 11s ease-in-out infinite alternate;
+  transform-origin: 200px 210px;
+}
+
+@keyframes gk-goyang {
+  from {
+    rotate: -1.2deg;
+  }
+  to {
+    rotate: 1.2deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gk-matahari,
+  .gk-asap,
+  .gk-kertas {
+    animation: none;
+  }
+
+  .gk-asap {
+    opacity: 0.6;
+  }
+}
