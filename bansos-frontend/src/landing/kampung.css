@@ -1,0 +1,749 @@
+/* ─── Landing: kampung yang hidup ───────────────────────────────────────────
+   Arah desain: VISUAL DULU. Teks sesedikit mungkin, gerak dan gambar sebanyak
+   mungkin. Halaman ini dibaca dalam 5 detik pertama, bukan dibaca sebagai
+   dokumen.
+
+   Palet TIDAK berubah (navy #0b1220, aksen #0b3fa8, kanvas biru pucat).
+   Logo TIDAK berubah.
+
+   Struktur: satu layar penuh berisi ilustrasi kampung berlapis yang bergerak
+   saat kursor dan scroll, teks satu baris besar, dua tombol. Setelah itu:
+   tiga angka besar yang menghitung naik, satu pita bergerak, dan penutup
+   dengan aurora. Total teks di bawah 120 kata — sebelumnya lebih dari 700.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.ld-page {
+  --lp-ink: #0b1220;
+  --lp-ink-2: #33415a;
+  --lp-ink-3: #5b6b80;
+  --lp-accent: #0b3fa8;
+  --lp-accent-dark: #062b6e;
+  --lp-paper: #ffffff;
+  --lp-canvas: #f4f7fc;
+  --lp-canvas-2: #e6eefc;
+
+  --lp-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --lp-text: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* 1rem = 14px di aplikasi ini (index.css mengunci :root font 14px). */
+  --lp-t-sm: 0.9375rem;
+  --lp-t-base: 1.0714rem;
+  --lp-t-md: 1.2143rem;
+  --lp-t-lg: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+  --lp-t-xl: clamp(1.8rem, 1.4rem + 1.4vw, 2.6rem);
+  /* Judul hero: besar dan berani. Ini satu-satunya elemen yang boleh berteriak. */
+  --lp-t-hero: clamp(2.6rem, 1.6rem + 5.2vw, 5.4rem);
+
+  --lp-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --lp-maxw: 78rem;
+  --lp-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--lp-canvas) !important;
+  color: var(--lp-ink);
+  font-family: var(--lp-text);
+  font-size: var(--lp-t-base);
+  line-height: 1.55;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ld-page *,
+.ld-page *::before,
+.ld-page *::after {
+  box-sizing: border-box;
+}
+
+.ld-page ::selection {
+  background: rgba(11, 63, 168, 0.16);
+  color: var(--lp-ink);
+}
+
+.lp-wrap {
+  width: min(100% - 2 * var(--lp-gutter), var(--lp-maxw));
+  margin-inline: auto;
+}
+
+/* ── Navigasi: mengambang, transparan di atas ilustrasi ───────────────────── */
+
+.lp-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  transition:
+    background-color 240ms var(--lp-ease),
+    box-shadow 240ms var(--lp-ease),
+    backdrop-filter 240ms var(--lp-ease);
+}
+
+.lp-nav--padat {
+  background: rgba(244, 247, 252, 0.86);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 1px 0 rgba(11, 18, 32, 0.07);
+}
+
+.lp-nav__isi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+}
+
+.lp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.lp-logo__mark {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 10px;
+  background: var(--lp-accent);
+  display: grid;
+  place-items: center;
+  flex: none;
+  /* Sedikit dimensi: logo yang menempel rata di atas ilustrasi terlihat
+     seperti stiker, bukan merek. */
+  box-shadow: 0 4px 12px -4px rgba(11, 63, 168, 0.55);
+}
+
+.lp-logo__mark .material-symbols-outlined {
+  font-size: 1.3rem;
+  color: #fff;
+}
+
+.lp-logo__nama {
+  display: block;
+  font-family: var(--lp-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.lp-logo__nama span {
+  color: var(--lp-accent);
+}
+
+.lp-logo__sub {
+  display: block;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lp-ink-3);
+  margin-top: 0.22rem;
+}
+
+.lp-nav__aksi {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ── Tombol ───────────────────────────────────────────────────────────────── */
+
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: var(--lp-t-sm);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--lp-ease),
+    background-color 160ms var(--lp-ease),
+    color 160ms var(--lp-ease),
+    border-color 160ms var(--lp-ease),
+    box-shadow 160ms var(--lp-ease);
+}
+
+.lp-btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.lp-btn--utama {
+  background: var(--lp-accent);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(11, 63, 168, 0.9);
+}
+
+.lp-btn--utama:hover {
+  background: var(--lp-accent-dark);
+  box-shadow: 0 14px 30px -12px rgba(11, 63, 168, 0.95);
+}
+
+.lp-btn--garis {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(11, 18, 32, 0.16);
+  color: var(--lp-ink);
+  backdrop-filter: blur(8px);
+}
+
+.lp-btn--garis:hover {
+  border-color: var(--lp-accent);
+  color: var(--lp-accent);
+  background: #fff;
+}
+
+.lp-btn--besar {
+  min-height: 52px;
+  padding: 0 1.6rem;
+  font-size: var(--lp-t-base);
+}
+
+.lp-btn--polos {
+  background: transparent;
+  color: var(--lp-ink);
+  border-color: transparent;
+}
+
+.lp-btn--polos:hover {
+  color: var(--lp-accent);
+  background: rgba(11, 63, 168, 0.06);
+}
+
+.lp-btn:focus-visible,
+.lp-logo:focus-visible,
+.lp-faq summary:focus-visible {
+  outline: 2px solid var(--lp-accent);
+  outline-offset: 3px;
+}
+
+/* ── HERO: satu layar penuh ilustrasi ────────────────────────────────────── */
+
+.lp-hero {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  /* Langit: gradien lembut dari putih ke biru pucat. Ilustrasi kampung duduk di
+     atasnya, jadi langit ini latar, bukan gambar. */
+  background:
+    radial-gradient(120% 90% at 78% 8%, #ffffff 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(178deg, #eef4fd 0%, var(--lp-canvas) 46%, #e3ecfa 100%);
+  isolation: isolate;
+}
+
+/* Tiga lapisan ilustrasi. Masing-masing bergerak dengan laju berbeda saat
+   kursor bergerak dan saat halaman digulir — itu yang membuatnya terbaca
+   sebagai kedalaman, bukan sebagai gambar tempel. */
+.lp-hero__lapis {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.lp-hero__lapis--belakang {
+  bottom: 26%;
+  opacity: 0.9;
+}
+
+.lp-hero__lapis--tengah {
+  bottom: 12%;
+}
+
+.lp-hero__lapis--depan {
+  bottom: -2%;
+}
+
+/* Kabut di antara lapisan: memisahkan bidang dengan cara yang lebih jujur
+   daripada bayangan. */
+.lp-hero__kabut {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 46%;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(227, 236, 250, 0.96) 0%,
+    rgba(227, 236, 250, 0.55) 42%,
+    rgba(227, 236, 250, 0) 100%
+  );
+}
+
+/* Aurora di belakang judul — satu gerak WebGL, hanya kalau perangkat sanggup. */
+.lp-hero__aurora {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+}
+
+.lp-hero__isi {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: clamp(1rem, 3vw, 1.75rem);
+  padding-block: clamp(6.5rem, 14vh, 9rem) clamp(11rem, 26vh, 16rem);
+  max-width: 44rem;
+}
+
+/* Judul: satu kalimat pendek, besar, huruf rapat. */
+.lp-hero__judul {
+  margin: 0;
+  font-family: var(--lp-display);
+  font-weight: 800;
+  font-size: var(--lp-t-hero);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  color: var(--lp-ink);
+  text-wrap: balance;
+}
+
+/* Satu baris penjelas. Satu. */
+.lp-hero__sub {
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--lp-t-lg);
+  line-height: 1.35;
+  color: var(--lp-ink-2);
+}
+
+.lp-hero__aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+/* ── Angka: satu baris tiga angka, menghitung naik setelah terlihat ───────── */
+
+.lp-angka {
+  position: relative;
+  padding-block: clamp(3rem, 8vw, 5rem);
+  background: var(--lp-paper);
+}
+
+.lp-angka__isi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: start;
+}
+
+.lp-angka__item {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.lp-angka__nilai {
+  font-family: var(--lp-display);
+  font-weight: 800;
+  font-size: clamp(2.2rem, 1.5rem + 3vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--lp-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-angka__label {
+  font-size: var(--lp-t-sm);
+  color: var(--lp-ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* ── Pita bergerak: satu-satunya elemen yang terus bergerak sendiri ──────── */
+
+.lp-pita {
+  position: relative;
+  padding-block: clamp(1.1rem, 2.5vw, 1.6rem);
+  background: var(--lp-accent);
+  color: #fff;
+  overflow: hidden;
+  border-block: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.lp-pita__trek {
+  display: flex;
+  gap: 2.5rem;
+  width: max-content;
+  animation: lp-geser 32s linear infinite;
+}
+
+.lp-pita__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--lp-display);
+  font-weight: 700;
+  font-size: var(--lp-t-md);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+
+.lp-pita__titik {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  flex: none;
+}
+
+@keyframes lp-geser {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ── Tiga kartu gambar: satu gambar besar tiap kartu, teks 3-5 kata ──────── */
+
+.lp-ritme {
+  padding-block: clamp(3rem, 8vw, 5.5rem);
+  background: var(--lp-canvas);
+}
+
+.lp-ritme__isi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.9rem, 2.5vw, 1.6rem);
+}
+
+.lp-kartu {
+  position: relative;
+  display: grid;
+  gap: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--lp-paper);
+  border: 1px solid rgba(11, 18, 32, 0.07);
+  box-shadow: 0 18px 40px -32px rgba(11, 18, 32, 0.5);
+  transition:
+    transform 320ms var(--lp-ease),
+    box-shadow 320ms var(--lp-ease);
+}
+
+.lp-kartu:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 28px 60px -34px rgba(11, 18, 32, 0.55);
+}
+
+/* Gambar kartu: gradien + pola, karena tidak ada foto. Dua lapis: bidang warna
+   bergerak pelan di dalam bingkai, dan satu vs glyph besar sebagai subjek. */
+.lp-kartu__gambar {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: linear-gradient(140deg, var(--lp-canvas-2), #cfe0f7 60%, #b9d2f0);
+}
+
+.lp-kartu__gambar::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%) 18% 22% /
+      58% 58% no-repeat,
+    radial-gradient(closest-side, rgba(11, 63, 168, 0.24), rgba(11, 63, 168, 0) 70%) 82% 74% /
+      62% 62% no-repeat;
+  animation: lp-kabut 18s ease-in-out infinite alternate;
+}
+
+@keyframes lp-kabut {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+  }
+}
+
+.lp-kartu__ikon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  color: var(--lp-accent);
+  opacity: 0.9;
+}
+
+.lp-kartu__ikon .material-symbols-outlined {
+  font-size: clamp(3rem, 6vw, 4.5rem);
+}
+
+.lp-kartu__teks {
+  padding: 1rem 1.15rem 1.25rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.lp-kartu__judul {
+  margin: 0;
+  font-family: var(--lp-display);
+  font-weight: 700;
+  font-size: var(--lp-t-lg);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.lp-kartu__isi {
+  margin: 0;
+  font-size: var(--lp-t-sm);
+  color: var(--lp-ink-3);
+  line-height: 1.45;
+}
+
+/* ── Penutup: aurora besar + satu ajakan ─────────────────────────────────── */
+
+.lp-tutup {
+  position: relative;
+  overflow: hidden;
+  background: var(--lp-accent-dark);
+  color: #fff;
+  isolation: isolate;
+}
+
+.lp-tutup__aurora {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.lp-tutup__isi {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.1rem;
+  justify-items: start;
+  padding-block: clamp(4rem, 11vw, 7rem);
+}
+
+.lp-tutup__judul {
+  margin: 0;
+  font-family: var(--lp-display);
+  font-weight: 800;
+  font-size: var(--lp-t-xl);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  max-width: 22ch;
+}
+
+.lp-tutup__isi2 {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  max-width: 40ch;
+  font-size: var(--lp-t-base);
+}
+
+.lp-tutup .lp-btn--utama {
+  background: #fff;
+  color: var(--lp-accent-dark);
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.6);
+}
+
+.lp-tutup .lp-btn--utama:hover {
+  background: #eef4fd;
+}
+
+/* ── Pertanyaan: tiga baris, bukan lima paragraf ─────────────────────────── */
+
+.lp-faq {
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+  background: var(--lp-paper);
+}
+
+.lp-faq__judul {
+  margin: 0 0 1rem;
+  font-family: var(--lp-display);
+  font-weight: 800;
+  font-size: var(--lp-t-xl);
+  letter-spacing: -0.025em;
+}
+
+.lp-faq__daftar {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid rgba(11, 18, 32, 0.1);
+}
+
+.lp-faq details {
+  border-bottom: 1px solid rgba(11, 18, 32, 0.1);
+}
+
+.lp-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 0.85rem 0;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: var(--lp-t-md);
+  list-style: none;
+}
+
+.lp-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.lp-faq summary::after {
+  content: '+';
+  color: var(--lp-accent);
+  font-size: 1.3rem;
+  line-height: 1;
+  flex: none;
+  transition: transform 200ms var(--lp-ease);
+}
+
+.lp-faq details[open] summary::after {
+  content: '−';
+}
+
+.lp-faq__jawab {
+  padding: 0 0 1rem;
+  color: var(--lp-ink-2);
+  max-width: 62ch;
+}
+
+/* ── Kaki ────────────────────────────────────────────────────────────────── */
+
+.lp-kaki {
+  padding-block: 1.5rem 2.5rem;
+  background: var(--lp-paper);
+  border-top: 1px solid rgba(11, 18, 32, 0.08);
+  font-size: var(--lp-t-sm);
+  color: var(--lp-ink-3);
+}
+
+.lp-kaki__isi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lp-kaki button {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--lp-ink-2);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp-kaki button:hover {
+  color: var(--lp-accent);
+}
+
+/* ── Reveal saat masuk viewport (bukan animasi tiap bagian) ──────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-lp-muncul] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 700ms var(--lp-ease),
+      transform 700ms var(--lp-ease);
+  }
+
+  [data-lp-muncul].is-muncul {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lp-muncul] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lp-pita__trek,
+  .lp-kartu__gambar::after {
+    animation: none;
+  }
+
+  .lp-hero__lapis {
+    transform: none !important;
+  }
+}
+
+/* ── HP ───────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 860px) {
+  .lp-ritme__isi {
+    grid-template-columns: 1fr;
+    max-width: 26rem;
+    margin-inline: auto;
+  }
+
+  .lp-angka__isi {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .lp-angka__item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .lp-angka__nilai {
+    font-size: 2.6rem;
+  }
+
+  .lp-hero__isi {
+    padding-block: 6.5rem 15rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-logo__sub {
+    display: none;
+  }
+
+  .lp-hero__lapis--belakang {
+    bottom: 34%;
+  }
+
+  .lp-hero__aksi {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lp-btn {
+    width: 100%;
+  }
+
+  .lp-nav__aksi .lp-btn--polos {
+    display: none;
+  }
+}
