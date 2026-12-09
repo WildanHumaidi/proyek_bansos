@@ -6,7 +6,7 @@
      2. Verifikasi RT: menunggu / disetujui / ditolak
      3. Hitung SAW: matriks nilai dinormalisasi, lalu skor V
      4. Keputusan: peringkat & penerima
-     5. Dana diterima + saluran pengaduan
+     5. Setelah disetujui: status di akun, diskusi dengan RT, pengaduan
 
    Gaya: bentuk datar, tanpa garis luar, palet sama dengan ilustrasi hero
    (#5b7b9c, #4a6d8f, #b9cfe3, #9dbcd8, #e3eefb) + aksen biru #0b3fa8, serta
@@ -348,65 +348,89 @@ function Peringkat() {
   );
 }
 
-/* ── 5. Dana diterima + pengaduan: amplop dan saluran bersuara ── */
-function DanaDiterima() {
+/* ── 5. Setelah disetujui: keputusan terkirim + saluran bersuara ──
+   Bukan "dana diterima": sistem tidak punya status pencairan, dan
+   menggambar uang yang belum tentu sampai adalah klaim yang tidak bisa
+   dipegang halaman publik. Yang benar-benar ada: status disetujui di akun
+   warga, diskusi dengan Ketua RT, dan panel pengaduan. */
+function SetelahDisetujui() {
   return (
     <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" role="presentation">
       <defs>
         <Defs id="gm5" />
+        <clipPath id="gm5-layar">
+          <rect x="96" y="44" width="252" height="300" rx="20" />
+        </clipPath>
       </defs>
       <rect width="600" height="400" fill="url(#gm5-langit)" />
 
       {/* Meja */}
-      <rect y="250" width="600" height="150" fill="#b9cfe3" />
-      <rect y="250" width="600" height="5" fill="#9dbcd8" />
+      <rect y="330" width="600" height="70" fill="#b9cfe3" />
+      <rect y="330" width="600" height="5" fill="#9dbcd8" />
 
-      {/* Amplop: bentuk paling terbaca untuk "bantuan diterima" */}
-      <ellipse cx="304" cy="314" rx="118" ry="13" fill="#9dbcd8" opacity="0.5" />
-      <g transform="rotate(-5 300 220)">
-        <rect x="196" y="164" width="212" height="140" rx="8" fill="#ffffff" />
-        <path d="M196 172 L302 236 L408 172" fill="none" stroke="#c9dcf0" strokeWidth="4" />
-        <rect x="218" y="248" width="112" height="8" rx="4" fill="#5b7b9c" />
-        <rect x="218" y="264" width="150" height="6" rx="3" fill="#c9dcf0" />
-        <rect x="218" y="280" width="86" height="14" rx="7" fill="#15803d" opacity="0.85" />
+      {/* HP di kiri: layar status pengajuan */}
+      <ellipse cx="222" cy="344" rx="122" ry="10" fill="#9dbcd8" opacity="0.5" />
+      <rect x="84" y="30" width="276" height="328" rx="28" fill="#33415a" />
+      <rect x="96" y="44" width="252" height="300" rx="20" fill="#ffffff" />
+
+      <g clipPath="url(#gm5-layar)">
+        {/* Kepala */}
+        <rect x="96" y="44" width="252" height="54" fill="#0b3fa8" />
+        <circle cx="124" cy="71" r="12" fill="#ffffff" opacity="0.9" />
+        <rect x="146" y="60" width="120" height="8" rx="4" fill="#ffffff" opacity="0.9" />
+        <rect x="146" y="76" width="76" height="6" rx="3" fill="#ffffff" opacity="0.5" />
+
+        {/* Baris status: disetujui (hijau) di atas, menunggu, ditolak. */}
+        {[
+          { y: 116, warna: '#15803d', bg: '#dcfce7', lebar: 96 },
+          { y: 164, warna: '#a16207', bg: '#fef3c7', lebar: 80 },
+          { y: 212, warna: '#b91c1c', bg: '#fee2e2', lebar: 88 },
+        ].map((s) => (
+          <g key={s.y}>
+            <rect x="112" y={s.y} width="220" height="40" rx="8" fill="#f7fafd" />
+            <rect x="112" y={s.y} width="5" height="40" rx="2.5" fill={s.warna} />
+            <circle cx="136" cy={s.y + 20} r="11" fill={s.bg} />
+            <rect x="156" y={s.y + 11} width="94" height="6" rx="3" fill="#5b7b9c" />
+            <rect x="156" y={s.y + 23} width="62" height="5" rx="2.5" fill="#c9dcf0" />
+            <rect x="266" y={s.y + 13} width={s.lebar - 26} height="15" rx="7.5" fill={s.bg} />
+          </g>
+        ))}
+
+        {/* Tombol diskusi dengan RT */}
+        <rect x="112" y="268" width="220" height="28" rx="14" fill="#0b3fa8" />
+        <circle cx="132" cy="282" r="7" fill="#ffffff" opacity="0.9" />
+        <rect x="148" y="277" width="104" height="6" rx="3" fill="#ffffff" opacity="0.9" />
+        <rect x="112" y="306" width="150" height="6" rx="3" fill="#dce9f6" />
       </g>
 
-      {/* Tangan penerima: digambar SETELAH amplop dan ibu jarinya masuk ke atas
-          kertas, supaya benar-benar terlihat memegang — bukan gumpalan yang
-          berhenti beberapa puluh piksel dari amplop. */}
+      {/* Kartu pengaduan di kanan: penerima tetap bisa bersuara */}
       <g>
-        {/* Lengan dari tepi kiri */}
-        <path d="M0 188 q56 -16 100 18 l20 52 q-58 20 -120 0 Z" fill="#5b7b9c" />
-        {/* Telapak: ujungnya sengaja melewati tepi kiri amplop (x=196) supaya
-            terlihat menggenggam, bukan berhenti di sebelahnya. */}
-        <path d="M92 200 q56 -16 108 8 q22 12 12 34 l-16 32 q-12 22 -36 12 l-62 -20 q-22 -10 -14 -36 q8 -26 28 -30 Z" fill="#e8c9a8" />
-        {/* Ibu jari menekan permukaan amplop */}
-        <path d="M196 210 q40 -12 74 12 q16 12 4 28 q-12 14 -32 4 l-52 -22 Z" fill="#e8c9a8" />
-        {/* Ruas jari: dua garis tipis supaya terbaca tangan, bukan gumpalan */}
-        <path d="M164 232 q52 -2 86 16" fill="none" stroke="#cbb094" strokeWidth="3" strokeLinecap="round" />
-        <path d="M166 252 q48 6 78 -2" fill="none" stroke="#cbb094" strokeWidth="3" strokeLinecap="round" />
+        <rect x="366" y="150" width="196" height="168" rx="14" fill="#ffffff" />
+        <rect x="366" y="150" width="196" height="36" rx="14" fill="#0b3fa8" />
+        <rect x="366" y="172" width="196" height="14" fill="#0b3fa8" />
+        <rect x="382" y="161" width="104" height="8" rx="4" fill="#ffffff" opacity="0.9" />
+        {[208, 238, 268].map((y) => (
+          <g key={y}>
+            <circle cx="396" cy={y + 6} r="6" fill="#dce9f6" />
+            <rect x="412" y={y} width="126" height="7" rx="3.5" fill="#9dbcd8" />
+            <rect x="412" y={y + 12} width="84" height="5" rx="2.5" fill="#dce9f6" />
+          </g>
+        ))}
+        <rect x="382" y="292" width="164" height="18" rx="9" fill="#dcfce7" />
       </g>
 
-      {/* Notifikasi terverifikasi */}
+      {/* Centang: pengajuan sudah diputuskan */}
       <g>
-        <circle cx="470" cy="104" r="34" fill="#ffffff" />
-        <circle cx="470" cy="104" r="34" fill="none" stroke="#15803d" strokeWidth="3" opacity="0.45" />
+        <circle cx="470" cy="94" r="34" fill="#ffffff" />
+        <circle cx="470" cy="94" r="34" fill="none" stroke="#15803d" strokeWidth="3" opacity="0.45" />
         <path
-          d="M454 104 l10 10 l22 -24"
+          d="M454 94 l10 10 l22 -24"
           fill="none"
           stroke="#15803d"
           strokeWidth="5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-      </g>
-
-      {/* Tombol pengaduan: penerima tetap bisa bersuara */}
-      <g>
-        <rect x="420" y="292" width="150" height="52" rx="12" fill="#0b3fa8" />
-        <circle cx="446" cy="318" r="11" fill="#ffffff" opacity="0.9" />
-        <rect x="466" y="310" width="86" height="7" rx="3.5" fill="#ffffff" opacity="0.9" />
-        <rect x="466" y="322" width="58" height="6" rx="3" fill="#ffffff" opacity="0.55" />
       </g>
     </svg>
   );
@@ -419,4 +443,4 @@ export const GaleriDaftarIsi = DaftarIsi;
 export const GaleriVerifikasi = Verifikasi;
 export const GaleriHitungSaw = HitungSaw;
 export const GaleriPeringkat = Peringkat;
-export const GaleriDanaDiterima = DanaDiterima;
+export const GaleriSetelahDisetujui = SetelahDisetujui;

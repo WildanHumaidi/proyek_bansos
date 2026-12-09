@@ -139,14 +139,21 @@ hierarki dan tinggi dokumen 5347px; sekarang 4304px.
 
 Urutannya mengikuti apa yang warga perlu tahu, bukan urutan template:
 
-1. **Sepuluh kriteria** — daftar bernomor dengan garis rambut, bukan kartu.
-   Sepuluh kartu identik adalah bentuk paling malas untuk daftar.
-2. **Tiga langkah** — rail horizontal. Scroll vertikal menggerakkan isi ke
-   samping karena tiga langkah adalah rangkaian, bukan hierarki. Satu-satunya
-   bagian halaman yang bergerak ke arah selain ke atas.
-3. **Syarat** — dua kolom teks, tanpa kartu.
-4. **FAQ** — `<details>` asli, jadi Escape dan keyboard sudah benar tanpa JS.
+1. **Tiga angka** — kriteria, peran, bobot seragam; menghitung naik saat masuk
+   layar.
+2. **Tiga kartu bergambar** — formulir, timbangan, garis waktu.
+3. **Sepuluh kriteria** — daftar bernomor dengan garis rambut, bukan kartu,
+   ditarik dari `GET /api/kriteria-publik`. Sepuluh kartu identik adalah bentuk
+   paling malas untuk daftar.
+4. **Galeri lima adegan** — alur sistem dalam gambar, berhenti di "disetujui".
+   Tidak ada adegan "dana diterima": sistem hanya punya tiga status pengajuan
+   dan pencairan terjadi di luar aplikasi.
 5. **Penutup** — satu blok aksen penuh dengan satu tindakan.
+6. **FAQ** — `<details>` asli, jadi Escape dan keyboard sudah benar tanpa JS.
+
+Kalimat yang menyebut media pengisian selalu menyebut dua-duanya ("dari HP atau
+browser komputer"), bukan hanya HP: yang tersedia memang aplikasi web, dan angka
+"peran pengguna" di atas akurat untuk keduanya.
 
 Yang sengaja **tidak** ada: kicker/eyebrow di atas setiap judul bagian, nomor
 bagian 01/02/03, "how it works" tiga kartu berikon bulat, baris logo "dipercaya

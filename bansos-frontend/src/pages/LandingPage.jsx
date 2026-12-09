@@ -5,14 +5,14 @@ import Aurora from '../components/Aurora';
 import CountUp from '../components/CountUp';
 import { pakaiAurora } from '../components/pakaiAurora';
 import LangitHidup from '../components/LangitHidup';
-import { IconArrow, IconChevron, IconLogin, IconUserPlus } from '../landing/Icons';
+import { IconArrow, IconLogin, IconUserPlus } from '../landing/Icons';
 import { GambarFormulir, GambarTimbangan, GambarLiniMasa } from '../landing/gambar-kartu';
 import {
   GaleriDaftarIsi,
   GaleriVerifikasi,
   GaleriHitungSaw,
   GaleriPeringkat,
-  GaleriDanaDiterima,
+  GaleriSetelahDisetujui,
 } from '../landing/gambar-galeri';
 import '../landing/kampung.css';
 import '../landing/kartu.css';
@@ -39,19 +39,24 @@ const PITA = [
   'Tiap kriteria 4 tingkat jawaban',
   'Peringkat dihitung dengan metode SAW',
   'Hanya pengajuan yang disetujui RT yang dihitung',
-  'Status pengajuan bisa dipantau dari HP',
+  'Bisa diisi dari HP maupun browser komputer',
   'Gratis',
 ];
 
 /* Galeri: lima adegan yang persis mengikuti alur sistem — dari warga mengisi
-   kuesioner sampai dana diterima. Setiap judul harus benar terhadap sistem,
-   bukan sekadar enak dibaca. */
+   kuesioner sampai pengajuan diputuskan. Setiap judul harus benar terhadap
+   sistem, bukan sekadar enak dibaca.
+
+   Adegan terakhir sengaja berhenti di "disetujui", bukan "dana diterima":
+   pengajuan hanya punya tiga status (menunggu, disetujui, ditolak) dan
+   pencairan di luar sistem ini. Setelah diputuskan pun warga masih punya
+   diskusi dengan RT dan panel pengaduan. */
 const GALERI = [
   { id: 'daftar', judul: 'Daftar, lalu isi 10 kriteria', Gambar: GaleriDaftarIsi },
   { id: 'verifikasi', judul: 'Diperiksa Ketua RT', Gambar: GaleriVerifikasi },
   { id: 'saw', judul: 'Dihitung dengan metode SAW', Gambar: GaleriHitungSaw },
   { id: 'peringkat', judul: 'Keputusan & peringkat', Gambar: GaleriPeringkat },
-  { id: 'dana', judul: 'Dana diterima, tetap bisa mengadu', Gambar: GaleriDanaDiterima },
+  { id: 'setelah', judul: 'Disetujui, tetap bisa mengadu', Gambar: GaleriSetelahDisetujui },
 ];
 
 /* Tiga kartu ini menjawab tiga hal yang benar-benar dilakukan sistem:
@@ -63,7 +68,7 @@ const KARTU = [
   {
     Gambar: GambarFormulir,
     judul: 'Isi 10 kriteria',
-    isi: 'Empat pilihan jawaban tiap kriteria, dari HP sendiri.',
+    isi: 'Empat pilihan jawaban tiap kriteria, tinggal pilih dan kirim.',
   },
   {
     Gambar: GambarTimbangan,
@@ -95,7 +100,7 @@ const KARTU = [
 const FAQ = [
   {
     q: 'Perlu datang ke Ketua RT?',
-    a: 'Tidak. Cukup dari HP. Kalau kesulitan, Ketua RT bisa membantu mengisi.',
+    a: 'Tidak. Kuesioner bisa diisi dari HP atau browser komputer. Kalau kesulitan, Ketua RT bisa membantu mengisi.',
   },
   {
     q: 'Datanya aman?',
@@ -328,8 +333,9 @@ export default function LandingPage() {
             dari rumah.
           </h1>
           <p className="lp-hero__sub">
-            Isi kuesioner dari HP, lalu pantau hasilnya. Tidak perlu bolak-balik
-            menanyakan status ke Ketua RT.
+            Isi kuesioner dengan mudah, dari HP atau browser komputer, lalu
+            pantau hasilnya. Tidak perlu bolak-balik menanyakan status ke Ketua
+            RT.
           </p>
           <div className="lp-hero__aksi">
             <button
@@ -448,9 +454,9 @@ export default function LandingPage() {
       {/* ── GALERI: lima adegan yang mengikuti alur sistem ──
           aria-label memberi tahu pembaca layar bahwa ini deretan gambar; tiap
           bingkai membawa keterangan sendiri. */}
-      <section className="lp-galeri" aria-label="Alur layanan, dari pengajuan sampai dana">
+      <section className="lp-galeri" aria-label="Alur layanan, dari pengisian kuesioner sampai keputusan">
         <div className="lp-wrap lp-galeri__kepala">
-          <h2 className="lp-galeri__judul">Dari pengajuan ke dana</h2>
+          <h2 className="lp-galeri__judul">Dari kuesioner ke keputusan</h2>
         </div>
         <div className="lp-galeri__trek">
           {[...GALERI, ...GALERI].map((g, i) => (
@@ -485,10 +491,7 @@ export default function LandingPage() {
           <div className="lp-faq__daftar">
             {FAQ.map((f) => (
               <details key={f.q}>
-                <summary>
-                  {f.q}
-                  <IconChevron width="16" height="16" style={{ flex: 'none', opacity: 0.45 }} />
-                </summary>
+                <summary>{f.q}</summary>
                 <div className="lp-faq__jawab">{f.a}</div>
               </details>
             ))}

@@ -5,7 +5,7 @@ import {
   GaleriVerifikasi,
   GaleriHitungSaw,
   GaleriPeringkat,
-  GaleriDanaDiterima,
+  GaleriSetelahDisetujui,
 } from './gambar-galeri';
 
 /**
@@ -18,7 +18,7 @@ const ADEGAN = [
   ['Verifikasi RT', GaleriVerifikasi],
   ['Hitung SAW', GaleriHitungSaw],
   ['Keputusan & peringkat', GaleriPeringkat],
-  ['Dana diterima', GaleriDanaDiterima],
+  ['Setelah disetujui', GaleriSetelahDisetujui],
 ];
 
 describe('ilustrasi galeri landing', () => {

@@ -610,12 +610,18 @@
   border-bottom: 1px solid rgba(11, 18, 32, 0.1);
 }
 
+/* Satu baris pertanyaan: teks di kolom pertama, satu tanda + di kolom kedua.
+   Sebelumnya ada DUA penanda (chevron di dalam <summary> + tanda + dari
+   ::after). Karena keduanya flex item, `space-between` menaruh chevron di
+   tengah baris dan posisinya bergeser mengikuti panjang pertanyaan (terukur
+   x=467, 424, 417 untuk tiga baris). Sekarang hanya satu penanda, di kolom
+   tetap, dan pertanyaan panjang membungkus di kolomnya sendiri. */
 .lp-faq summary {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1.5rem;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 56px;
+  column-gap: 1.25rem;
+  min-height: 4rem;
   padding: 0.85rem 0;
   cursor: pointer;
   font-weight: 700;
@@ -629,8 +635,13 @@
 
 .lp-faq summary::after {
   content: '+';
+  grid-column: 2;
+  justify-self: end;
+  width: 1.5rem;
+  text-align: center;
   color: var(--lp-accent);
   font-size: 1.3rem;
+  font-weight: 700;
   line-height: 1;
   flex: none;
   transition: transform 200ms var(--lp-ease);
