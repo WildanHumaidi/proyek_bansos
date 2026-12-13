@@ -49,3 +49,10 @@ Thumbs.db
 
 # Backup data live (data pribadi / hash password): jangan di-commit
 docs/archive/*_backup_*.json
+
+# Audit & laporan yang memuat nama warga asli — repo ini publik
+AI_AUDIT_*.md
+RE_AUDIT_*.md
+AUDIT_PRA_DEMO_*.md
+AUDIT_*.md
+.audit-tmp/
