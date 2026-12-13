@@ -1497,6 +1497,8 @@ export default function AdminDashboard() {
                       onClick={() => setFilterStatus(s)}
                       style={{
                         padding: '7px 14px',
+                        // Target sentuh minimum 44 px di HP (WCAG 2.2 SC 2.5.8).
+                        minHeight: 'var(--bh-tap-min, 0px)',
                         borderRadius: 8,
                         border: `1.5px solid ${filterStatus === s ? '#0b3fa8' : '#cbd5e1'}`,
                         background: filterStatus === s ? '#0b3fa8' : '#fff',
@@ -2144,6 +2146,8 @@ export default function AdminDashboard() {
                         alignItems: 'center',
                         gap: 6,
                         padding: '8px 14px',
+                        // Target sentuh minimum 44 px di HP (WCAG 2.2 SC 2.5.8).
+                        minHeight: 'var(--bh-tap-min, 0px)',
                         borderRadius: 9,
                         border: 'none',
                         background: '#0b3fa8',

@@ -137,6 +137,19 @@
   font-size: var(--bh-t-xs);
 }
 
+/* Di layar sentuh, 32 px terlalu kecil untuk jari. Target minimum 44 px
+   (WCAG 2.2 SC 2.5.8 / pedoman 44x44). Tombol kecil ini dipakai di beranda
+   RT/RW/Admin dan baris aksi tabel, jadi dinaikkan hanya di HP — di desktop
+   ukuran ringkasnya dipertahankan karena diklik dengan kursor. */
+@media (max-width: 500px) {
+  .db-btn--kecil {
+    min-height: 44px;
+  }
+  .db-chip {
+    min-height: 44px;
+  }
+}
+
 /* ── Baris chip filter ────────────────────────────────────────────────────── */
 .db-chips {
   display: flex;
