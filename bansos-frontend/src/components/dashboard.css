@@ -187,7 +187,9 @@
   display: grid;
   /* Hero lebih lebar, tetapi tidak dominan: tiga metrik lain tetap sejajar
      supaya mata bisa membandingkan angkanya tanpa mengayun. */
-  grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr));
+  /* Semua kolom sama lebar. Hero dibedakan oleh latar aksen, bukan oleh
+     lebar — dua kartu bersaudara yang lebarnya beda terbaca sebagai bug. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--bh-s-3);
   margin-bottom: var(--bh-s-4);
 }
