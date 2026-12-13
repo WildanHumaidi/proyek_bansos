@@ -198,12 +198,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--bh-s-2);
   }
-  .db-metrics > .db-metrik--hero {
-    grid-column: 1 / -1;
-  }
-  /* Jumlah metrik ganjil menyisakan satu sel kosong di kanan bawah.
-     Kartu terakhir dibentangkan supaya tidak ada lubang menggantung. */
-  .db-metrics > .db-metrik:last-child {
+  /* Di 2 kolom, hero TIDAK dibentangkan: 1 kartu penuh + 2 kartu separuh
+     menghasilkan tiga lebar berbeda dalam satu baris dan terbaca sebagai bug.
+     Dengan 4 kartu, grid 2x2 rata adalah bentuk yang paling mudah dipindai. */
+  /* Hanya bentangkan kartu terakhir kalau jumlahnya GANJIL, karena di grid
+     2 kolom hanya itu yang menyisakan sel kosong. Dengan 4 kartu (genap)
+     membentangkannya malah membuat lebar saudaranya tidak sama. */
+  .db-metrics > .db-metrik:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 }
