@@ -1402,7 +1402,7 @@ export default function WargaDashboard() {
                 <MI
                   name="inbox"
                   size={48}
-                  style={{ color: '#5480be', display: 'block', margin: '0 auto 16px' }}
+                  style={{ color: '#5480be', display: 'inline-block', margin: '0 auto 16px' }}
                 />
                 <div style={{ fontSize: 17, fontWeight: 700, color: '#0f172a', marginBottom: 8 }}>
                   Belum Ada Pengajuan
@@ -1548,7 +1548,7 @@ export default function WargaDashboard() {
                 <MI
                   name="forum"
                   size={48}
-                  style={{ color: '#5480be', display: 'block', margin: '0 auto 16px' }}
+                  style={{ color: '#5480be', display: 'inline-block', margin: '0 auto 16px' }}
                 />
                 <div style={{ fontSize: 16, fontWeight: 700, color: '#0f172a', marginBottom: 8 }}>
                   Fitur Diskusi Belum Tersedia
@@ -1629,7 +1629,7 @@ export default function WargaDashboard() {
                       <MI
                         name="chat_bubble_outline"
                         size={36}
-                        style={{ display: 'block', margin: '0 auto 10px', opacity: 0.4 }}
+                        style={{ display: 'inline-block', margin: '0 auto 10px', opacity: 0.4 }}
                       />
                       <div style={{ fontSize: 13 }}>
                         Belum ada pesan. Sampaikan pertanyaan di sini.

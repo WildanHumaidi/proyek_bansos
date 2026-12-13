@@ -2288,7 +2288,7 @@ export default function RtDashboard() {
                     <MI
                       name="chat_bubble_outline"
                       size={32}
-                      style={{ display: 'block', margin: '0 auto 10px', opacity: 0.4 }}
+                      style={{ display: 'inline-block', margin: '0 auto 10px', opacity: 0.4 }}
                     />
                     <div style={{ fontSize: 12.5 }}>Belum ada pesan.</div>
                   </div>

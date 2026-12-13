@@ -624,3 +624,13 @@ button.db-metrik:focus-visible {
     border-color: #999;
   }
 }
+
+/* ── Ikon tunggal yang ditengahkan ─────────────────────────────────────────
+   Ikon Material Symbols adalah glyph font. Kalau elemennya diberi
+   `display: block`, ia melebar selebar induknya dan ligaturnya gagal —
+   yang tampil justru tulisan "chat_bubble_outline" sepanjang 300 px.
+   Pakai `inline-block` + `margin: 0 auto` di dalam wadah ber-text-align
+   center, atau `display: grid; place-items: center` pada wadahnya. */
+.db-kosong .material-symbols-outlined {
+  display: inline-block;
+}

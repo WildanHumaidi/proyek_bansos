@@ -374,12 +374,10 @@
   .auth-panel__dalam {
     max-width: 100%;
   }
-  /* Pita merek sudah membawa logo, jadi bar atas tidak perlu mengulang jalan
-     pulang: satu tautan "kembali" di sini menghemat 44px tinggi layar. */
+  /* Tombol kembali TETAP ditampilkan di HP. Logo di pita merek memang bisa
+     diklik, tetapi tidak terbaca sebagai tombol — pengguna yang membuka
+     halaman ini dari tautan langsung butuh jalan pulang yang jelas. */
   .auth-atas {
     margin-bottom: var(--bh-s-4);
-  }
-  .auth-kembali {
-    display: none;
   }
 }
