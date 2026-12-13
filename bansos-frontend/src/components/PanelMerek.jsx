@@ -1,15 +1,19 @@
 /* ─── Panel Merek Bersama ────────────────────────────────────────────────────
-   Panel biru yang muncul di halaman Login dan Register. Isinya sama (logo,
-   wordmark, satu heading, satu paragraf), yang berbeda hanya kalimatnya.
+   Panel kiri (gelap, ber-aurora) yang muncul di Login dan Register. Isinya
+   sama bentuknya (badge logo, wordmark, satu heading, satu paragraf, daftar
+   fakta), yang berbeda hanya kalimatnya.
 
    Diekstrak karena sebelumnya dua halaman menyalin ~120 baris JSX panel yang
    sama, dengan nilai yang sedikit berbeda (40px vs 44px logo, #D6E9FF vs
    rgba putih). Dua salinan seperti itu selalu menyimpang lagi di perubahan
    berikutnya.
 
-   Aurora hanya dipasang kalau perangkat sanggup — lihat `pakaiAurora`.
+   Aurora hanya dipasang kalau perangkat sanggup — lihat `pakaiAurora`. Di HP
+   panel menyusut jadi pita ramping; aurora WebGL juga dimatikan karena
+   `pakaiAurora` menolak layar di bawah 900 px.
    ─────────────────────────────────────────────────────────────────────────── */
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Aurora from './Aurora';
 import { pakaiAurora } from './pakaiAurora';
 import Ikon from './Ikon';
@@ -40,34 +44,43 @@ export default function PanelMerek({
       {aktif && (
         <div className="pm-panel__aurora" aria-hidden="true">
           <Aurora
-            colorStops={['#93c5fd', '#2563eb', '#0c2d6b']}
-            amplitude={1.1}
-            blend={0.55}
-            speed={0.5}
-            height={0.62}
-            glow={0.95}
-            brightness={1.15}
+            colorStops={['#8fc0ff', '#2a6fdb', '#0a2350']}
+            amplitude={1.15}
+            blend={0.6}
+            speed={0.45}
+            height={0.7}
+            glow={0.9}
+            brightness={1.1}
             layers={2}
             direction="top"
             mouseInteraction={false}
             intro={false}
-            opacity={1}
+            opacity={0.85}
           />
         </div>
       )}
       <div className="pm-panel__scrim" aria-hidden="true" />
 
-      {/* Logo: kotak kaca biru dengan ikon hub, lalu wordmark dua warna. */}
+      {/* Kepala: badge biru padat + wordmark dua warna, bentuk yang sama dengan
+          navigasi landing. Klik menuju beranda, karena halaman ini sering
+          dibuka langsung dari bookmark tanpa jalan pulang. */}
       <div className="pm-panel__atas">
-        <div className="pm-panel__mark">
-          <Ikon nama="hub" isi ukuran={24} warna="#93c5fd" />
-        </div>
-        <div>
-          <div className="pm-panel__nama">
-            BANSOS<span style={{ color: '#93c5fd' }}>HUB</span>
-          </div>
-          <div className="pm-panel__peran">{peran}</div>
-        </div>
+        <Link
+          to="/"
+          className="pm-panel__tautan"
+          aria-label="BansosHub — kembali ke beranda"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 'inherit' }}
+        >
+          <span className="pm-panel__mark">
+            <Ikon nama="hub" isi ukuran={22} warna="#ffffff" />
+          </span>
+          <span>
+            <span className="pm-panel__nama">
+              BANSOS<span>HUB</span>
+            </span>
+            <span className="pm-panel__peran">{peran}</span>
+          </span>
+        </Link>
       </div>
 
       <div className="pm-panel__isi">

@@ -118,37 +118,36 @@ export default function RegisterWarga() {
       <PanelMerek
         judul={
           <>
-            <span>Daftarkan diri</span>
-            <span>sebagai warga</span>
+            <span>Daftar sekali,</span>
+            <span>isi kuesioner</span>
+            <span>kapan saja.</span>
           </>
         }
-        lede="Buat akun untuk mengisi kuesioner kelayakan bantuan sosial, memantau status pengajuan, dan berkomunikasi langsung dengan Ketua RT."
-        peran="Portal Warga"
+        lede="Akun ini untuk mengisi kuesioner kelayakan, memantau status pengajuan, dan berdiskusi langsung dengan Ketua RT wilayah Anda."
+        peran="Daftar warga"
         fakta={LANGKAH.map((l) => ({ ikon: 'check_circle', teks: `${l.judul} — ${l.isi}` }))}
         kaki={
-          <Link
-            to="/login"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 7,
-              minHeight: 40,
-              fontSize: 13,
-              fontWeight: 600,
-              color: 'rgba(255,255,255,.9)',
-              textDecoration: 'none',
-            }}
-          >
-            <Ikon nama="arrow_back" ukuran={16} /> Kembali ke halaman masuk
+          <Link to="/login">
+            <Ikon nama="arrow_back" ukuran={16} /> Sudah punya akun? Masuk
           </Link>
         }
       />
 
       <section className="auth-panel auth-long" aria-label="Formulir pendaftaran">
         <div className="auth-panel__dalam">
-          <h1 className="auth-judul">Buat Akun Warga</h1>
+          <div className="auth-atas">
+            <Link to="/" className="auth-kembali">
+              <Ikon nama="arrow_back" ukuran={16} /> Beranda
+            </Link>
+            <span className="auth-lencana">
+              <Ikon nama="how_to_reg" ukuran={13} /> Pendaftaran warga
+            </span>
+          </div>
+
+          <h1 className="auth-judul">Buat akun warga</h1>
           <p className="auth-lede">
-            Isi data sesuai KTP dan kondisi rumah tangga sebenarnya. Pendaftaran gratis.
+            Isi sesuai KTP dan kondisi rumah tangga sebenarnya. Gratis, dan akun langsung aktif
+            setelah dikirim.
           </p>
 
           {error && (
@@ -336,8 +335,8 @@ export default function RegisterWarga() {
             <div className="auth-galat auth-sukses" style={{ marginBottom: 0 }}>
               <Ikon nama="info" isi ukuran={16} />
               <span>
-                Akun Anda langsung aktif setelah pendaftaran. Masuk memakai username yang Anda
-                buat untuk mengakses portal warga.
+                Akun langsung aktif setelah dikirim. Masuk memakai username yang Anda buat, lalu
+                isi kuesioner dari menu Kuesioner.
               </span>
             </div>
 
@@ -348,10 +347,10 @@ export default function RegisterWarga() {
               aria-busy={loading}
             >
               <Ikon nama={loading ? 'hourglass_empty' : 'how_to_reg'} ukuran={17} />
-              {loading ? 'Mendaftarkan…' : 'Buat Akun Sekarang'}
+              {loading ? 'Mengirim…' : 'Buat akun'}
             </button>
 
-            <p style={{ textAlign: 'center', fontSize: 'var(--bh-t-sm)', color: 'var(--bh-ink-3)' }}>
+            <p style={{ textAlign: 'center', fontSize: '0.8125rem', color: 'var(--bh-ink-3)' }}>
               Sudah punya akun?{' '}
               <Link to="/login" style={{ color: 'var(--bh-accent)', fontWeight: 700 }}>
                 Masuk di sini
@@ -373,7 +372,7 @@ export default function RegisterWarga() {
                   gap: 6,
                   minHeight: 44,
                   paddingInline: 8,
-                  fontSize: 'var(--bh-t-sm)',
+                  fontSize: '0.8125rem',
                 }}
               >
                 <Ikon nama="arrow_back" ukuran={16} /> Kembali ke beranda

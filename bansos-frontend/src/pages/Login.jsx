@@ -11,9 +11,9 @@ const API =
 /* Daftar fakta di panel merek. Setiap butir menjelaskan cara kerja sistem yang
    benar-benar ada; tidak ada angka atau klaim yang dikarang. */
 const FAKTA = [
-  { ikon: 'calculate', teks: 'Prioritas dihitung dengan metode SAW dari sepuluh kriteria.' },
+  { ikon: 'calculate', teks: 'Prioritas dihitung dengan metode SAW dari 10 kriteria.' },
   { ikon: 'fact_check', teks: 'Setiap jawaban diperiksa Ketua RT sebelum disetujui.' },
-  { ikon: 'print', teks: 'Hasil keputusan bisa dicetak untuk rapat wilayah.' },
+  { ikon: 'forum', teks: 'Status pengajuan bisa dipantau, dan Anda bisa berdiskusi dengan RT.' },
 ];
 
 const PERAN = [
@@ -68,17 +68,16 @@ export default function Login() {
       <PanelMerek
         judul={
           <>
-            <span>Sistem Pendukung</span>
-            <span>Keputusan</span>
-            <span>Penerima Bansos</span>
+            <span>Ajukan bansos</span>
+            <span>dari rumah.</span>
           </>
         }
-        lede="Platform terpadu berbasis metode SAW untuk mengelola, memverifikasi, dan menentukan prioritas penerima bantuan sosial secara transparan dan terstruktur."
+        lede="Isi kuesioner dengan mudah dari HP atau browser komputer, lalu pantau hasilnya. Tidak perlu bolak-balik menanyakan status ke Ketua RT."
         fakta={FAKTA}
-        peran="Sistem Terpadu"
+        peran="Masuk"
         kaki={
           <>
-            &copy; {new Date().getFullYear()} BansosHub &mdash; Sistem Manajemen Bantuan Sosial
+            &copy; {new Date().getFullYear()} BansosHub &middot; RW 08, Depok
           </>
         }
       />
@@ -87,13 +86,19 @@ export default function Login() {
         <div className="auth-panel__dalam">
           {/* Jalan kembali ke landing page — halaman masuk bisa dibuka langsung
               dari bookmark/link, jadi butuh jalan pulang tanpa tombol browser. */}
-          <Link to="/" className="auth-kembali">
-            <Ikon nama="arrow_back" ukuran={16} /> Kembali ke beranda
-          </Link>
+          <div className="auth-atas">
+            <Link to="/" className="auth-kembali">
+              <Ikon nama="arrow_back" ukuran={16} /> Beranda
+            </Link>
+            <span className="auth-lencana">
+              <Ikon nama="lock" ukuran={13} /> Ruang warga
+            </span>
+          </div>
 
-          <h1 className="auth-judul">Masuk ke Sistem</h1>
+          <h1 className="auth-judul">Masuk ke akun Anda</h1>
           <p className="auth-lede">
-            Masukkan kredensial Anda untuk mengakses portal sesuai peran yang ditetapkan.
+            Pakai username dan kata sandi yang Anda buat saat mendaftar. Setelah masuk, Anda
+            langsung dibawa ke halaman sesuai peran.
           </p>
 
           {error && (
@@ -158,7 +163,7 @@ export default function Login() {
               aria-busy={loading}
             >
               <Ikon nama={loading ? 'hourglass_empty' : 'login'} ukuran={17} />
-              {loading ? 'Memverifikasi…' : 'Masuk ke Sistem'}
+              {loading ? 'Memeriksa…' : 'Masuk'}
             </button>
 
             {/* Bantuan untuk warga yang belum terbiasa memakai aplikasi */}
@@ -179,7 +184,7 @@ export default function Login() {
           </Link>
 
           <div className="auth-catatan">
-            <div className="auth-catatan__judul">Akses Per Peran</div>
+            <div className="auth-catatan__judul">Akses per peran</div>
             <div className="auth-catatan__isi">
               {PERAN.map((p) => (
                 <span className="auth-catatan__butir" key={p.label}>
