@@ -1,0 +1,623 @@
+/* ─── Lapisan visual dashboard (padat) ───────────────────────────────────────
+   Dashboard memakai bahasa visual yang sama dengan landing & halaman auth:
+   judul display Bricolage, tombol & chip berbentuk pil, satu aksen biru, kartu
+   bersudut besar, tanpa gradien dekoratif.
+
+   Yang berbeda dari landing HANYA kepadatannya. Landing meyakinkan pengunjung,
+   jadi lapangannya lega; dashboard dipakai berulang oleh petugas dan warga, jadi
+   informasinya diringkas: satu baris metrik utama (hero), lalu grid padat untuk
+   sisanya. Semua angka memakai angka tabular supaya kolom tidak bergoyang saat
+   nilainya berubah.
+
+   Kenapa kelas baru (`db-*`) dan bukan menimpa kelas lama: dashboard lama
+   memakai ratusan nilai inline dan kelas `.card`/`.btn-blue` yang juga dipakai
+   halaman lain. Menimpa berarti memperbaiki satu tempat dan merusak yang lain.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* ── Kerangka halaman ─────────────────────────────────────────────────────── */
+.db-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--bh-s-5) var(--bh-gutter) var(--bh-s-8);
+}
+
+/* ── Kepala halaman: judul display + baris konteks ────────────────────────── */
+.db-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--bh-s-3) var(--bh-s-4);
+  margin-bottom: var(--bh-s-5);
+}
+
+.db-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: var(--bh-t-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bh-accent);
+}
+
+.db-judul {
+  margin: 0;
+  font-family: var(--bh-font-display);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--bh-ink);
+  text-wrap: balance;
+}
+
+.db-sub {
+  margin: 6px 0 0;
+  max-width: 56ch;
+  font-size: var(--bh-t-sm);
+  line-height: var(--bh-lh-normal);
+  color: var(--bh-ink-3);
+}
+
+.db-head__aksi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bh-s-2);
+}
+
+/* ── Tombol pil ───────────────────────────────────────────────────────────── */
+.db-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 1.05rem;
+  border: 1px solid transparent;
+  border-radius: var(--bh-r-chip);
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--bh-t-sm);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--bh-ink-2);
+  cursor: pointer;
+  transition:
+    background-color var(--bh-dur-1) var(--bh-ease),
+    border-color var(--bh-dur-1) var(--bh-ease),
+    color var(--bh-dur-1) var(--bh-ease),
+    transform var(--bh-dur-1) var(--bh-ease);
+}
+.db-btn:active {
+  transform: translateY(1px);
+}
+.db-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.db-btn:focus-visible {
+  outline: 2px solid var(--bh-accent);
+  outline-offset: 2px;
+}
+
+.db-btn--utama {
+  background: var(--bh-accent);
+  color: var(--bh-accent-ink);
+  box-shadow: 0 8px 18px -10px rgba(11, 63, 168, 0.9);
+}
+.db-btn--utama:hover:not(:disabled) {
+  background: var(--bh-accent-hover);
+}
+
+.db-btn--garis {
+  background: var(--bh-paper);
+  border-color: var(--bh-line-strong);
+  color: var(--bh-ink-2);
+}
+.db-btn--garis:hover:not(:disabled) {
+  border-color: var(--bh-accent);
+  color: var(--bh-accent);
+}
+
+.db-btn--polos {
+  color: var(--bh-ink-3);
+}
+.db-btn--polos:hover:not(:disabled) {
+  background: var(--bh-accent-soft);
+  color: var(--bh-accent);
+}
+
+.db-btn--kecil {
+  min-height: 32px;
+  padding: 0 0.7rem;
+  font-size: var(--bh-t-xs);
+}
+
+/* ── Baris chip filter ────────────────────────────────────────────────────── */
+.db-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.db-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--bh-line);
+  border-radius: var(--bh-r-chip);
+  background: var(--bh-paper);
+  font-family: inherit;
+  font-size: var(--bh-t-xs);
+  font-weight: 600;
+  color: var(--bh-ink-3);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color var(--bh-dur-1) var(--bh-ease),
+    background-color var(--bh-dur-1) var(--bh-ease),
+    color var(--bh-dur-1) var(--bh-ease);
+}
+.db-chip:hover {
+  border-color: var(--bh-line-strong);
+  color: var(--bh-ink);
+}
+.db-chip[aria-pressed='true'],
+.db-chip.db-chip--aktif {
+  background: var(--bh-accent);
+  border-color: var(--bh-accent);
+  color: #fff;
+}
+.db-chip__n {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
+/* ── Metrik ─────────────────────────────────────────────────────────────────
+   Satu baris berisi satu metrik utama (hero) dan sisanya kecil. Angka besar
+   HANYA untuk metrik yang benar-benar dipakai untuk mengambil keputusan. */
+.db-metrics {
+  display: grid;
+  /* Hero lebih lebar, tetapi tidak dominan: tiga metrik lain tetap sejajar
+     supaya mata bisa membandingkan angkanya tanpa mengayun. */
+  grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr));
+  gap: var(--bh-s-3);
+  margin-bottom: var(--bh-s-4);
+}
+@media (max-width: 1080px) {
+  .db-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--bh-s-2);
+  }
+  .db-metrics > .db-metrik--hero {
+    grid-column: 1 / -1;
+  }
+  /* Jumlah metrik ganjil menyisakan satu sel kosong di kanan bawah.
+     Kartu terakhir dibentangkan supaya tidak ada lubang menggantung. */
+  .db-metrics > .db-metrik:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 480px) {
+  .db-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.db-metrik {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--bh-s-3) var(--bh-s-4);
+  border: 1px solid var(--bh-line);
+  border-radius: var(--bh-r-card);
+  background: var(--bh-paper);
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+}
+button.db-metrik {
+  cursor: pointer;
+  transition:
+    border-color var(--bh-dur-1) var(--bh-ease),
+    transform var(--bh-dur-1) var(--bh-ease);
+}
+button.db-metrik:hover {
+  border-color: var(--bh-accent);
+  transform: translateY(-1px);
+}
+button.db-metrik:focus-visible {
+  outline: 2px solid var(--bh-accent);
+  outline-offset: 2px;
+}
+
+.db-metrik__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--bh-t-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--bh-ink-4);
+}
+
+.db-metrik__nilai {
+  font-family: var(--bh-font-display);
+  font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--bh-ink);
+}
+
+.db-metrik__sub {
+  font-size: var(--bh-t-xs);
+  line-height: 1.4;
+  color: var(--bh-ink-4);
+}
+
+/* Metrik utama: satu-satunya yang berlatar aksen. Bukan gradien dekoratif —
+   latar ini menandai "ini yang paling penting di halaman", satu per layar. */
+.db-metrik--hero {
+  background: var(--bh-accent);
+  border-color: var(--bh-accent);
+  color: #fff;
+}
+.db-metrik--hero .db-metrik__label {
+  color: rgba(255, 255, 255, 0.82);
+}
+.db-metrik--hero .db-metrik__nilai {
+  color: #fff;
+  font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.1rem);
+}
+.db-metrik--hero .db-metrik__sub {
+  color: rgba(255, 255, 255, 0.85);
+}
+.db-metrik--hero button.db-metrik:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* ── Panel ────────────────────────────────────────────────────────────────── */
+.db-panel {
+  border: 1px solid var(--bh-line);
+  border-radius: var(--bh-r-card);
+  background: var(--bh-paper);
+  overflow: hidden;
+}
+
+.db-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bh-s-2);
+  padding: var(--bh-s-3) var(--bh-s-4);
+  border-bottom: 1px solid var(--bh-line);
+}
+
+.db-panel__judul {
+  margin: 0;
+  font-family: var(--bh-font-display);
+  font-size: var(--bh-t-md);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--bh-ink);
+}
+
+.db-panel__body {
+  padding: var(--bh-s-4);
+}
+.db-panel__body--rapat {
+  padding: 0;
+}
+
+.db-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--bh-s-3);
+}
+@media (max-width: 980px) {
+  .db-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Tabel padat ──────────────────────────────────────────────────────────── */
+.db-tabel-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.db-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--bh-t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.db-tabel thead th {
+  position: sticky;
+  top: 0;
+  padding: 10px var(--bh-s-3);
+  background: var(--bh-canvas-2);
+  border-bottom: 1px solid var(--bh-line);
+  font-size: var(--bh-t-xs);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--bh-ink-4);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.db-tabel tbody td {
+  padding: 9px var(--bh-s-3);
+  border-bottom: 1px solid var(--bh-line);
+  color: var(--bh-ink-2);
+  vertical-align: middle;
+}
+
+.db-tabel tbody tr:last-child td {
+  border-bottom: 0;
+}
+.db-tabel tbody tr:hover td {
+  background: var(--bh-canvas);
+}
+
+.db-tabel .db-tabel__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.db-tabel .db-tabel__peringkat {
+  width: 40px;
+  font-family: var(--bh-font-display);
+  font-weight: 800;
+  color: var(--bh-ink-4);
+}
+
+.db-tabel tr.db-tabel__juara .db-tabel__peringkat {
+  color: var(--bh-accent);
+}
+.db-tabel tr.db-tabel__juara td {
+  background: var(--bh-accent-soft);
+}
+
+/* ── Lencana status ───────────────────────────────────────────────────────── */
+.db-lencana {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--bh-r-chip);
+  font-size: var(--bh-t-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.db-lencana--ok {
+  background: var(--bh-ok-soft);
+  color: var(--bh-ok);
+}
+.db-lencana--tunggu {
+  background: var(--bh-warn-soft);
+  color: var(--bh-warn);
+}
+.db-lencana--tolak {
+  background: var(--bh-danger-soft);
+  color: var(--bh-danger);
+}
+.db-lencana--netral {
+  background: var(--bh-canvas-2);
+  color: var(--bh-ink-3);
+}
+
+/* ── Alur tahapan (stepper) ───────────────────────────────────────────────── */
+.db-alur {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0;
+}
+@media (max-width: 700px) {
+  .db-alur {
+    grid-auto-flow: row;
+    gap: var(--bh-s-2);
+  }
+}
+
+.db-tahap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: var(--bh-s-4);
+}
+.db-tahap::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--bh-line-strong);
+  background: var(--bh-paper);
+}
+.db-tahap::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: -4px;
+  height: 2px;
+  background: var(--bh-line);
+}
+.db-tahap:last-child::after {
+  display: none;
+}
+.db-tahap--lewat::before {
+  background: var(--bh-accent);
+  border-color: var(--bh-accent);
+}
+.db-tahap--lewat::after {
+  background: var(--bh-accent);
+}
+.db-tahap__nama {
+  margin-top: 4px;
+  font-size: var(--bh-t-sm);
+  font-weight: 700;
+  color: var(--bh-ink);
+}
+.db-tahap--belum .db-tahap__nama {
+  color: var(--bh-ink-4);
+  font-weight: 600;
+}
+.db-tahap__ket {
+  font-size: var(--bh-t-xs);
+  color: var(--bh-ink-4);
+  line-height: 1.4;
+}
+
+/* ── Daftar baris (pengganti tabel di HP) ─────────────────────────────────── */
+.db-baris {
+  display: flex;
+  align-items: center;
+  gap: var(--bh-s-3);
+  padding: 10px var(--bh-s-4);
+  border-bottom: 1px solid var(--bh-line);
+  font-size: var(--bh-t-sm);
+}
+.db-baris:last-child {
+  border-bottom: 0;
+}
+.db-baris:hover {
+  background: var(--bh-canvas);
+}
+.db-baris__utama {
+  min-width: 0;
+  flex: 1;
+}
+.db-baris__nama {
+  font-weight: 700;
+  color: var(--bh-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.db-baris__ket {
+  font-size: var(--bh-t-xs);
+  color: var(--bh-ink-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Keadaan kosong ───────────────────────────────────────────────────────── */
+.db-kosong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--bh-s-7) var(--bh-s-4);
+  text-align: center;
+  color: var(--bh-ink-4);
+}
+.db-kosong__judul {
+  font-size: var(--bh-t-base);
+  font-weight: 700;
+  color: var(--bh-ink-2);
+}
+.db-kosong__isi {
+  margin: 0;
+  max-width: 42ch;
+  font-size: var(--bh-t-sm);
+  line-height: var(--bh-lh-normal);
+}
+
+/* ── Bidang isian (dipakai form kuesioner & pengaduan) ────────────────────── */
+.db-isian {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1.5px solid var(--bh-line-strong);
+  border-radius: var(--bh-r-control);
+  background: var(--bh-paper);
+  font-family: inherit;
+  font-size: var(--bh-t-sm);
+  color: var(--bh-ink);
+  outline: none;
+  transition:
+    border-color var(--bh-dur-1) var(--bh-ease),
+    box-shadow var(--bh-dur-1) var(--bh-ease);
+}
+.db-isian:focus {
+  border-color: var(--bh-accent);
+  box-shadow: 0 0 0 3px rgba(11, 63, 168, 0.1);
+}
+
+.db-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: var(--bh-t-xs);
+  font-weight: 700;
+  color: var(--bh-ink-3);
+}
+
+/* Opsi jawaban kuesioner: kartu pilihan yang bisa ditekan. */
+.db-opsi {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1.5px solid var(--bh-line);
+  border-radius: var(--bh-r-control);
+  background: var(--bh-paper);
+  cursor: pointer;
+  font-size: var(--bh-t-sm);
+  color: var(--bh-ink-2);
+  transition:
+    border-color var(--bh-dur-1) var(--bh-ease),
+    background-color var(--bh-dur-1) var(--bh-ease);
+}
+.db-opsi:hover {
+  border-color: var(--bh-line-strong);
+  background: var(--bh-canvas);
+}
+.db-opsi[data-pilih='true'] {
+  border-color: var(--bh-accent);
+  background: var(--bh-accent-soft);
+  color: var(--bh-ink);
+  font-weight: 600;
+}
+.db-opsi__tanda {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 2px solid var(--bh-line-strong);
+}
+.db-opsi[data-pilih='true'] .db-opsi__tanda {
+  border-color: var(--bh-accent);
+  background: var(--bh-accent);
+  box-shadow: inset 0 0 0 3px var(--bh-paper);
+}
+
+/* ── Cetak ────────────────────────────────────────────────────────────────── */
+@media print {
+  .db-chips,
+  .db-btn {
+    display: none !important;
+  }
+  .db-panel {
+    border-color: #999;
+  }
+}

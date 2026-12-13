@@ -9,6 +9,7 @@ import { rtLabel, rtInt, rtSama } from '../lib/rt';
 import { unduhLaporanSaw } from '../lib/report';
 import { pasangLabelTabel } from '../lib/mobTable';
 import DashboardShell, { Ikon } from '../components/DashboardShell';
+import '../components/dashboard.css';
 
 const API = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000/api';
 const tok = () => localStorage.getItem('token');
@@ -1239,414 +1240,226 @@ export default function AdminDashboard() {
       >
           {/* ══════ BERANDA ══════ */}
           {activeMenu === 'beranda' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-              {/* Stat cards */}
-              <div className="mob-stat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>
-                {[
-                  {
-                    label: 'Total Akun Sistem',
-                    value: userList.length,
-                    icon: 'group',
-                    color: '#0b3fa8',
-                    bg: '#dbeafe',
-                    sub: `${userList.filter((u) => u.role === 'warga').length} warga, ${userList.filter((u) => u.role !== 'warga').length} staf`,
-                    aksi: null,
-                  },
-                  {
-                    label: 'Total Kuesioner',
-                    value: pengajuanList.length,
-                    icon: 'fact_check',
-                    color: '#5b21b6',
-                    bg: '#f3e8ff',
-                    sub: `${countPending + countDiterima + countDitolak} tercatat, semua status`,
-                    aksi: 'pengajuan',
-                  },
-                  {
-                    label: 'Warga Disetujui',
-                    value: countDiterima,
-                    icon: 'verified',
-                    color: '#065f46',
-                    bg: '#dcfce7',
-                    sub: countDiterima > 0 ? 'Siap dikalkulasi SAW' : 'Belum ada yang disetujui',
-                    aksi: 'ranking',
-                  },
-                  {
-                    label: 'Menunggu Verifikasi',
-                    value: countPending,
-                    icon: 'pending_actions',
-                    color: '#92400e',
-                    bg: '#fef9c3',
-                    sub: countPending > 0 ? `${countPending} perlu ditinjau` : 'Tidak ada antrean',
-                    aksi: 'pengajuan',
-                  },
-                ].map(({ label, value, icon, color, bg, sub, aksi }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={aksi ? () => setActiveMenu(aksi) : undefined}
-                    disabled={!aksi}
-                    title={aksi ? `Buka ${label}` : undefined}
-                    className={aksi ? 'stat-card stat-card-aksi' : 'stat-card'}
-                    style={{
-                      background: '#fff',
-                      borderRadius: 14,
-                      padding: '18px 20px',
-                      border: '1px solid #DBEAFE',
-                      textAlign: 'left',
-                      font: 'inherit',
-                      color: 'inherit',
-                      cursor: aksi ? 'pointer' : 'default',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      minWidth: 0,
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 11, marginBottom: 12 }}>
-                      <div
-                        style={{
-                          width: 38,
-                          height: 38,
-                          borderRadius: 10,
-                          background: bg,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <MI name={icon} fill size={19} style={{ color }} />
-                      </div>
-                      {/* Panah hanya muncul saat kartu benar-benar membuka halaman,
-                          jadi tidak ada lagi label "Live" berulang tanpa arti. */}
-                      {aksi && (
-                        <MI
-                          name="arrow_forward"
-                          size={15}
-                          style={{ color: '#0b3fa8', marginLeft: 'auto', opacity: 0.75 }}
-                        />
-                      )}
-                    </div>
-                    <div style={{ fontSize: 12, color: '#334155', marginBottom: 3 }}>{label}</div>
-                    <div style={{ fontSize: 31, fontWeight: 800, color: '#0f172a', lineHeight: 1 }}>
-                      {value}
-                    </div>
-                    <div style={{ fontSize: 11, color: '#334155', marginTop: 5, lineHeight: 1.45 }}>{sub}</div>
-                  </button>
-                ))}
-              </div>
-
-              {/* Banner */}
-              <div
-                className="mob-banner"
-                style={{
-                  borderRadius: 16,
-                  padding: '28px 36px',
-                  background: 'linear-gradient(135deg,#0b3fa8 0%,#062b6e 100%)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 24,
-                }}
-              >
-                <div className="mob-banner-text" style={{ maxWidth: '62%' }}>
-                  <div
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 700,
-                      color: '#bfdbfe',
-                      textTransform: 'uppercase',
-                      letterSpacing: '.1em',
-                      marginBottom: 10,
-                    }}
-                  >
-                    Pusat Kendali Administrator
-                  </div>
-                  <h2
-                    style={{
-                      fontSize: 20,
-                      fontWeight: 800,
-                      color: '#fff',
-                      margin: '0 0 10px',
-                      lineHeight: 1.3,
-                    }}
-                  >
-                    Import Data Massal atau Jalankan Kalkulasi SAW
-                  </h2>
-                  <p
-                    style={{
-                      fontSize: 13.5,
-                      color: 'rgba(255,255,255,.9)',
-                      lineHeight: 1.7,
-                      margin: 0,
-                    }}
-                  >
-                    Data CSV diproses menjadi data warga + pengajuan baru dengan status{' '}
-                    <strong style={{ color: '#ffffff' }}>menunggu</strong>, lalu diverifikasi RT
-                    wilayahnya. Setelah ada yang disetujui, jalankan kalkulasi SAW untuk
-                    mendapatkan peringkat terbaru.
-                  </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bh-s-4)' }}>
+              {/* Admin mengawasi alur: berapa yang masuk, berapa siap dihitung.
+                  Angka utama = yang disetujui, karena itu prasyarat SAW. */}
+              <div className="db-metrics">
+                <div className="db-metrik db-metrik--hero">
+                  <span className="db-metrik__label">
+                    <Ikon nama="verified" isi ukuran={15} /> Siap dikalkulasi SAW
+                  </span>
+                  <span className="db-metrik__nilai">{countDiterima}</span>
+                  <span className="db-metrik__sub">
+                    {countDiterima > 0
+                      ? 'Pengajuan disetujui RT, siap masuk peringkat'
+                      : 'Belum ada pengajuan disetujui'}
+                  </span>
                 </div>
-                <div className="mob-banner-actions" style={{ display: 'flex', gap: 12, flexShrink: 0 }}>
-                  <label
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      padding: '12px 22px',
-                      background: 'transparent',
-                      color: '#fff',
-                      border: '1.5px solid rgba(255,255,255,.6)',
-                      borderRadius: 10,
-                      fontSize: 13.5,
-                      fontWeight: 800,
-                      cursor: 'pointer',
-                      transition: '.15s',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(255,255,255,.14)';
-                      e.currentTarget.style.borderColor = '#fff';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'transparent';
-                      e.currentTarget.style.borderColor = 'rgba(255,255,255,.6)';
-                    }}
-                  >
-                    <MI name="upload_file" size={18} /> Import CSV/XLSX
-                    <input
-                      type="file"
-                      accept=".csv,.txt,.xlsx"
-                      style={{ display: 'none' }}
-                      onChange={handleImportCSV}
-                      disabled={loading}
-                    />
-                  </label>
-                  <button
-                    onClick={jalankanSAW}
-                    disabled={loading}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      padding: '12px 22px',
-                      /* Hijau #065f46 di atas banner biru adalah satu-satunya hijau
-                         pekat di halaman dan bertabrakan dengan identitas biru.
-                         Aksi utama memakai putih solid; Import jadi outline. */
-                      background: '#fff',
-                      color: '#0b3fa8',
-                      border: '1.5px solid #fff',
-                      borderRadius: 10,
-                      fontSize: 13.5,
-                      fontWeight: 800,
-                      cursor: loading ? 'default' : 'pointer',
-                    }}
-                  >
-                    <MI name="calculate" size={18} />
-                    {loading ? 'Menghitung...' : 'Kalkulasi SAW'}
-                  </button>
-                </div>
-              </div>
 
-              {/* Bottom grid */}
-              <div className="mob-two-col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
-                {/* Top 5 Ranking */}
-                <div
-                  className="tabel-scroll"
-
-                  style={{
-                    background: '#fff',
-                    borderRadius: 14,
-                    border: '1px solid #DBEAFE',
-
-                  }}
-
+                <button
+                  type="button"
+                  className="db-metrik"
+                  onClick={() => setActiveMenu('pengajuan')}
                 >
-                  <div
-                    className="mob-card-head"
-                    style={{
-                      padding: '16px 22px',
-                      borderBottom: '1px solid #f1f5f9',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
-                      Top 5 Peringkat Global
+                  <span className="db-metrik__label">
+                    <Ikon nama="fact_check" ukuran={15} /> Kuesioner masuk
+                  </span>
+                  <span className="db-metrik__nilai">{pengajuanList.length}</span>
+                  <span className="db-metrik__sub">
+                    {countPending + countDiterima + countDitolak} tercatat
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="db-metrik"
+                  onClick={() => setActiveMenu('users')}
+                >
+                  <span className="db-metrik__label">
+                    <Ikon nama="group" ukuran={15} /> Akun sistem
+                  </span>
+                  <span className="db-metrik__nilai">{userList.length}</span>
+                  <span className="db-metrik__sub">
+                    {userList.filter((u) => u.role === 'warga').length} warga ·{' '}
+                    {userList.filter((u) => u.role !== 'warga').length} staf
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="db-metrik"
+                  onClick={() => setActiveMenu('pengajuan')}
+                >
+                  <span className="db-metrik__label">
+                    <Ikon nama="pending_actions" ukuran={15} /> Menunggu verifikasi
+                  </span>
+                  <span className="db-metrik__nilai">{countPending}</span>
+                  <span className="db-metrik__sub">
+                    {countPending > 0 ? 'Perlu ditinjau RT' : 'Tidak ada antrean'}
+                  </span>
+                </button>
+              </div>
+
+              <div className="db-grid-2">
+                <section className="db-panel">
+                  <div className="db-panel__head">
+                    <div>
+                      <h2 className="db-panel__judul">Peringkat teratas</h2>
+                      <div
+                        style={{ fontSize: 'var(--bh-t-xs)', color: 'var(--bh-ink-4)', marginTop: 2 }}
+                      >
+                        Hasil SAW terakhir, seluruh wilayah
+                      </div>
                     </div>
                     <button
+                      type="button"
+                      className="db-btn db-btn--kecil db-btn--garis"
                       onClick={() => setActiveMenu('ranking')}
-                      style={{
-                        fontSize: 12,
-                        fontWeight: 700,
-                        color: '#0b3fa8',
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        minHeight: 40,
-                        padding: '0 6px',
-                      }}
                     >
-                      Selengkapnya
+                      Semua
+                      <Ikon nama="arrow_forward" ukuran={14} />
                     </button>
                   </div>
-                  <table className="mob-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead>
-                      <tr>
-                        {['Rank', 'Nama Warga', 'RT', 'Skor (V)'].map((h) => (
-                          <th key={h} style={tblTh}>
-                            {h}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rankingData.slice(0, 5).map((r, i) => (
-                        <tr
-                          key={i}
-                          onMouseEnter={(e) => (e.currentTarget.style.background = '#fafcff')}
-                          onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  <div className="db-panel__body db-panel__body--rapat">
+                    {rankingData.slice(0, 6).map((r, i) => (
+                      <div key={i} className="db-baris">
+                        <span
+                          style={{
+                            width: 24,
+                            flexShrink: 0,
+                            fontFamily: 'var(--bh-font-display)',
+                            fontWeight: 800,
+                            color: i < 3 ? 'var(--bh-accent)' : 'var(--bh-ink-4)',
+                          }}
                         >
-                          <td style={{ ...tblTd, width: 52 }}>
+                          {i + 1}
+                        </span>
+                        <span className="db-baris__utama">
+                          <span className="db-baris__nama">{r.nama_warga}</span>
+                          <span className="db-baris__ket">{rtLabel(r.rt)}</span>
+                        </span>
+                        <span
+                          style={{
+                            fontVariantNumeric: 'tabular-nums',
+                            fontWeight: 700,
+                            fontSize: 'var(--bh-t-sm)',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {Number(r.skor_saw).toFixed(4)}
+                        </span>
+                      </div>
+                    ))}
+                    {rankingData.length === 0 && (
+                      <div className="db-kosong">
+                        <Ikon nama="leaderboard" ukuran={30} warna="var(--bh-line-strong)" />
+                        <div className="db-kosong__judul">Belum ada peringkat</div>
+                        <p className="db-kosong__isi">
+                          Jalankan kalkulasi SAW setelah ada pengajuan yang disetujui RT.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bh-s-3)' }}>
+                  <section className="db-panel">
+                    <div className="db-panel__head">
+                      <h2 className="db-panel__judul">Alur kerja admin</h2>
+                    </div>
+                    <div className="db-panel__body" style={{ display: 'grid', gap: 10 }}>
+                      <label
+                        className="db-btn db-btn--garis"
+                        style={{ width: '100%', cursor: loading ? 'default' : 'pointer' }}
+                      >
+                        <Ikon nama="upload_file" ukuran={16} /> Import CSV/XLSX
+                        <input
+                          type="file"
+                          accept=".csv,.txt,.xlsx"
+                          style={{ display: 'none' }}
+                          onChange={handleImportCSV}
+                          disabled={loading}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="db-btn db-btn--utama"
+                        style={{ width: '100%' }}
+                        onClick={jalankanSAW}
+                        disabled={loading}
+                      >
+                        <Ikon nama="calculate" isi ukuran={16} />
+                        {loading ? 'Memproses…' : 'Jalankan kalkulasi SAW'}
+                      </button>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: 'var(--bh-t-xs)',
+                          lineHeight: 1.55,
+                          color: 'var(--bh-ink-4)',
+                        }}
+                      >
+                        Import menghasilkan akun warga dengan status menunggu. RT memverifikasi
+                        lebih dulu; peringkat baru berubah setelah SAW dihitung ulang.
+                      </p>
+                    </div>
+                  </section>
+
+                  <section className="db-panel">
+                    <div className="db-panel__head">
+                      <h2 className="db-panel__judul">Sebaran status</h2>
+                    </div>
+                    <div className="db-panel__body" style={{ display: 'grid', gap: 12 }}>
+                      {[
+                        { label: 'Disetujui', count: countDiterima, color: '#065f46', track: '#dcfce7' },
+                        { label: 'Ditolak', count: countDitolak, color: '#b91c1c', track: '#fee2e2' },
+                        { label: 'Menunggu', count: countPending, color: '#92400e', track: '#fef9c3' },
+                      ].map(({ label, count, color, track }) => {
+                        const total = pengajuanList.length;
+                        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                        return (
+                          <div key={label}>
                             <div
                               style={{
-                                width: 30,
-                                height: 30,
-                                borderRadius: '50%',
-                                background: i === 0 ? '#0b3fa8' : '#f1f5f9',
-                                color: i === 0 ? '#fff' : '#334155',
                                 display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontSize: 12,
-                                fontWeight: 800,
+                                justifyContent: 'space-between',
+                                fontSize: 'var(--bh-t-sm)',
+                                fontWeight: 600,
+                                marginBottom: 5,
                               }}
                             >
-                              {r.ranking || i + 1}
+                              <span>{label}</span>
+                              <span style={{ color, fontVariantNumeric: 'tabular-nums' }}>
+                                {count}
+                                <span style={{ color: 'var(--bh-ink-4)', fontWeight: 400 }}>
+                                  {' '}
+                                  ({pct}%)
+                                </span>
+                              </span>
                             </div>
-                          </td>
-                          <td style={{ ...tblTd, fontWeight: 600 }}>{r.nama_warga}</td>
-                          <td style={{ ...tblTd, fontSize: 12 }}>
-                            <span
+                            <div
                               style={{
-                                padding: '3px 8px',
-                                borderRadius: 5,
-                                background: '#F0F6FF',
-                                fontSize: 11,
-                                fontWeight: 700,
-                                color: '#334155',
+                                height: 6,
+                                borderRadius: 4,
+                                background: track,
+                                overflow: 'hidden',
                               }}
                             >
-                              {rtLabel(r.rt)}
-                            </span>
-                          </td>
-                          <td
-                            style={{
-                              ...tblTd,
-                              fontFamily: 'monospace',
-                              fontWeight: 800,
-                              color: '#0b3fa8',
-                              fontSize: 14,
-                            }}
-                          >
-                            {Number(r.skor_saw).toFixed(4)}
-                          </td>
-                        </tr>
-                      ))}
-                      {rankingData.length === 0 && (
-                        <tr>
-                          <td
-                            colSpan="4"
-                            style={{
-                              padding: '32px',
-                              textAlign: 'center',
-                              color: '#334155',
-                              fontSize: 13,
-                            }}
-                          >
-                            Belum ada data. Jalankan Kalkulasi SAW.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Statistik */}
-                <div
-                  style={{
-                    background: '#fff',
-                    borderRadius: 14,
-                    border: '1px solid #DBEAFE',
-                    padding: '20px 22px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 18,
-                  }}
-                >
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
-                    Statistik Status Pengajuan
-                  </div>
-                  {[
-                    {
-                      label: 'Disetujui',
-                      count: countDiterima,
-                      color: '#065f46',
-                      track: '#dcfce7',
-                    },
-                    { label: 'Ditolak', count: countDitolak, color: '#b91c1c', track: '#fee2e2' },
-                    { label: 'Pending', count: countPending, color: '#92400e', track: '#fef9c3' },
-                  ].map(({ label, count, color, track }) => {
-                    const total = pengajuanList.length;
-                    const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-                    return (
-                      <div key={label}>
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            fontSize: 13,
-                            fontWeight: 600,
-                            marginBottom: 7,
-                          }}
-                        >
-                          <span style={{ color: '#0f172a' }}>{label}</span>
-                          <span style={{ color }}>
-                            {count} warga{' '}
-                            <span style={{ color: '#334155', fontWeight: 400 }}>({pct}%)</span>
-                          </span>
-                        </div>
-                        <div
-                          style={{
-                            height: 7,
-                            borderRadius: 4,
-                            background: track,
-                            overflow: 'hidden',
-                          }}
-                        >
-                          <div
-                            style={{
-                              height: '100%',
-                              borderRadius: 4,
-                              background: color,
-                              width: `${pct}%`,
-                              transition: 'width .5s ease',
-                            }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                  <div
-                    style={{
-                      paddingTop: 8,
-                      borderTop: '1px solid #f1f5f9',
-                      fontSize: 12.5,
-                      color: '#334155',
-                    }}
-                  >
-                    Total pengajuan:{' '}
-                    <strong style={{ color: '#0f172a' }}>{pengajuanList.length}</strong>
-                  </div>
+                              <div
+                                style={{
+                                  height: '100%',
+                                  borderRadius: 4,
+                                  background: color,
+                                  width: `${pct}%`,
+                                  transition: 'width .5s ease',
+                                }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
                 </div>
               </div>
             </div>

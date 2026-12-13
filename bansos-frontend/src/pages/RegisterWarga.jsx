@@ -232,6 +232,7 @@ export default function RegisterWarga() {
                       fontSize: 18,
                       color: 'var(--bh-ink-4)',
                       pointerEvents: 'none',
+                      lineHeight: 1,
                     }}
                   >
                     expand_more

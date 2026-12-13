@@ -353,8 +353,16 @@
 @media (max-width: 900px) {
   .auth-grid {
     grid-template-columns: 1fr;
-    min-height: auto;
+    /* Jangan `min-height: auto`: kalau isi formulir lebih pendek dari layar,
+       .auth-grid berhenti di tinggi isinya dan sisa layar di bawahnya
+       menampilkan latar body (#f0f6ff) — itulah pita abu-abu yang terlihat
+       seperti gradien kotor di HP. Halaman auth harus selalu putih penuh. */
+    min-height: 100dvh;
+    background: var(--bh-paper);
   }
+  /* Di HP form bisa lebih panjang dari layar; latar putih harus ikut mengisi
+     seluruh dokumen, bukan berhenti di 100dvh. */
+  html, body { background: var(--bh-paper) !important; }
   .auth-grid > .pm-panel {
     position: static;
     min-height: 0;

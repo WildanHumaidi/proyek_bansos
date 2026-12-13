@@ -47,15 +47,25 @@ const kumpulkanIkon = (dir) => {
 
   for (const p of berkas) {
     const isi = readFileSync(p, 'utf8');
-    // <MI name="home" /> — dipakai untuk ikon di komponen MI.
-    for (const m of isi.matchAll(/\bname="([a-z][a-z0-9_]*)"/g)) tambah(m[1]);
-    // icon="home" / icon: 'home' — konfigurasi menu & array data.
+    // Dua ejaan atribut dipakai di codebase ini: komponen Ikon lama memakai
+    // `nama`, komponen MI memakai `name`. Guard lama hanya membaca `name`,
+    // sehingga `nama="chat_bubble_outline"` tak pernah masuk subset dan
+    // tampil sebagai teks di dashboard.
+    for (const m of isi.matchAll(/\b(?:name|nama)="([a-z][a-z0-9_]*)"/g)) tambah(m[1]);
+    // icon="home" / icon: 'home' / ikon: 'home' — konfigurasi menu & data.
     for (const m of isi.matchAll(/\bicon="([a-z][a-z0-9_]*)"/g)) tambah(m[1]);
-    for (const m of isi.matchAll(/\bicon:\s*'([a-z][a-z0-9_]*)'/g)) tambah(m[1]);
-    // name={kondisi ? 'visibility' : 'visibility_off'} — nama dinamis; inilah
-    // yang dulu lolos. Semua string di dalam kurung kurawal ikut diambil.
-    for (const m of isi.matchAll(/\bname=\{([^}]*)\}/g)) {
+    for (const m of isi.matchAll(/\b(?:icon|ikon):\s*'([a-z][a-z0-9_]*)'/g)) tambah(m[1]);
+    // name={kondisi ? 'visibility' : 'visibility_off'} — nama dinamis.
+    for (const m of isi.matchAll(/\b(?:name|nama)=\{([^}]*)\}/g)) {
       for (const s of m[1].matchAll(/'([a-z][a-z0-9_]*)'/g)) tambah(s[1]);
+    }
+    // <span className="material-symbols-outlined" ...>expand_more</span> —
+    // nama ikon sebagai TEKS ANAK, bukan atribut. Bentuk ini lolos dari semua
+    // pola di atas (expand_more di RegisterWarga, search & close di KotakCari).
+    for (const m of isi.matchAll(
+      /className="material-symbols-outlined"[\s\S]{0,600}?>\s*([a-z][a-z0-9_]{2,})\s*<\/span>/g
+    )) {
+      tambah(m[1]);
     }
   }
 

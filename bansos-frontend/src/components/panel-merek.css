@@ -174,11 +174,22 @@
    mendorong formulir ke bawah lipatan. */
 @media (max-width: 900px) {
   .pm-panel {
+    /* position:relative wajib dipertahankan. Tanpa ini panel menjadi static,
+       sehingga .pm-panel__scrim (absolute, inset:0) mengacu ke viewport dan
+       menutupi SELURUH halaman login/register dengan gradien gelap — inilah
+       pita abu-abu kotor yang terlihat di HP. */
+    position: relative;
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
     gap: var(--bh-s-3);
     padding: 14px var(--bh-s-4);
+  }
+  /* Di pita ramping tidak ada teks panjang yang perlu digelapkan: matikan
+     lapisan scrim dan aurora supaya pita tetap biru bersih. */
+  .pm-panel__scrim,
+  .pm-panel__aurora {
+    display: none;
   }
   .pm-panel__isi,
   .pm-panel__kaki,

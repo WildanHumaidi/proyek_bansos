@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import RankingWarnings from '../components/RankingWarnings';
 import PengaduanPanel from '../components/PengaduanPanel';
+import '../components/dashboard.css';
 import TombolExport from '../components/TombolExport';
 import KotakCari from '../components/KotakCari';
 import { rtLabel, rtInt } from '../lib/rt';
@@ -724,585 +725,256 @@ export default function RtDashboard() {
       >
           {/* ════ BERANDA ════ */}
           {activeMenu === 'beranda' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-              {/* Stat Cards */}
-              <div className="mob-stat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>
-                {[
-                  {
-                    label: 'Total Warga',
-                    value: wargaList.length,
-                    icon: 'group',
-                    color: '#0b3fa8',
-                    bg: '#eff6ff',
-                    sub: `Terdaftar di ${rtLabel(userData.rt)}`,
-                  },
-                  {
-                    label: 'Perlu Verifikasi',
-                    value: pendingCt,
-                    icon: 'pending_actions',
-                    color: '#92400e',
-                    bg: '#fef9c3',
-                    sub: 'Pengajuan pending',
-                  },
-                  {
-                    label: 'Warga Disetujui',
-                    value: diterimaCt,
-                    icon: 'verified',
-                    color: '#065f46',
-                    bg: '#ecfdf5',
-                    sub: 'Sudah terverifikasi',
-                  },
-                  {
-                    label: 'Prioritas Utama',
-                    value: rankingRT[0]?.nama_warga?.split(' ')[0] || '-',
-                    icon: 'emoji_events',
-                    color: '#5b21b6',
-                    bg: '#f5f3ff',
-                    sub: rankingRT[0]
-                      ? `Nilai V ${Number(rankingRT[0].skor_saw).toFixed(4)}`
-                      : 'Belum ada data',
-                    small: true,
-                  },
-                ].map(({ label, value, icon, color, bg, sub, small }) => (
-                  <div
-                    key={label}
-                    style={{
-                      background: '#fff',
-                      borderRadius: 14,
-                      padding: '20px 22px',
-                      border: '1px solid #DBEAFE',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 14,
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: 42,
-                          height: 42,
-                          borderRadius: 11,
-                          background: bg,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <MI name={icon} fill size={21} style={{ color }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 12, color: '#334155', marginBottom: 2 }}>{label}</div>
-                      <div
-                        style={{
-                          fontSize: small ? 19 : 30,
-                          fontWeight: 800,
-                          color: '#0f172a',
-                          lineHeight: 1.15,
-                        }}
-                      >
-                        {value}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: 11,
-                          color: '#334155',
-                          marginTop: 4,
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {sub}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Banner */}
-              <div
-                className="mob-banner"
-                style={{
-                  borderRadius: 16,
-                  padding: '26px 32px',
-                  background: 'linear-gradient(135deg, #0b3fa8 0%, #062b6e 100%)',
-                  color: '#fff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div className="mob-banner-text" style={{ maxWidth: '60%' }}>
-                  <div
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 700,
-                      color: '#bfdbfe',
-                      textTransform: 'uppercase',
-                      letterSpacing: '.08em',
-                      marginBottom: 8,
-                    }}
-                  >
-                    Pusat Kendali {rtLabel(userData.rt)}
-                  </div>
-                  <h2
-                    style={{
-                      fontSize: 20,
-                      fontWeight: 800,
-                      color: '#fff',
-                      margin: '0 0 8px',
-                      lineHeight: 1.3,
-                    }}
-                  >
-                    Verifikasi &amp; Kelola Data Warga
-                  </h2>
-                  <p
-                    style={{
-                      fontSize: 13.5,
-                      color: 'rgba(255,255,255,.9)',
-                      lineHeight: 1.65,
-                      margin: 0,
-                    }}
-                  >
-                    Pastikan setiap kuesioner warga terisi dan terverifikasi. Terdapat{' '}
-                    <strong style={{ color: '#fff' }}>{pendingCt} pengajuan</strong> yang menunggu
-                    tindakan Anda.
-                  </p>
-                </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bh-s-4)' }}>
+              {/* Satu metrik utama + tiga ringkas. Angka besar hanya untuk yang
+                  menentukan tindakan: berapa yang harus diverifikasi hari ini. */}
+              <div className="db-metrics">
                 <button
+                  type="button"
+                  className="db-metrik db-metrik--hero"
                   onClick={() => setActiveMenu('verifikasi')}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    padding: '12px 22px',
-                    background: '#fff',
-                    color: '#0f172a',
-                    border: 'none',
-                    borderRadius: 10,
-                    fontSize: 13.5,
-                    fontWeight: 800,
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                  }}
                 >
-                  <MI name="fact_check" fill size={18} /> Buka Verifikasi
+                  <span className="db-metrik__label">
+                    <Ikon nama="pending_actions" isi ukuran={15} /> Menunggu verifikasi
+                  </span>
+                  <span className="db-metrik__nilai">{pendingCt}</span>
+                  <span className="db-metrik__sub">
+                    {pendingCt > 0
+                      ? 'Buka verifikasi untuk meninjau berkas'
+                      : 'Tidak ada antrean hari ini'}
+                  </span>
                 </button>
-              </div>
 
-              {/* Two columns */}
-              <div className="mob-two-col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
-                {/* Pengajuan terbaru */}
-                <div
-                  className="tabel-scroll"
-
-                  style={{
-                    background: '#fff',
-                    borderRadius: 14,
-                    border: '1px solid #DBEAFE',
-
-                  }}
-
-                >
-                  <div
-                    style={{
-                      padding: '16px 20px',
-                      borderBottom: '1px solid #f1f5f9',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
-                        Pengajuan Masuk
-                      </div>
-                      <div style={{ fontSize: 12, color: '#334155', marginTop: 2 }}>
-                        {pengajuanList.length} total dari wilayah Anda
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => setActiveMenu('verifikasi')}
-                      style={{
-                        fontSize: 12,
-                        fontWeight: 700,
-                        color: '#0b3fa8',
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Semua
-                    </button>
-                  </div>
-                  <table className="mob-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead>
-                      <tr style={{ background: '#F0F6FF', borderBottom: '1px solid #DBEAFE' }}>
-                        {['Nama Warga', 'Status', 'Aksi'].map((h) => (
-                          <th
-                            key={h}
-                            style={{
-                              padding: '9px 16px',
-                              fontSize: 11,
-                              fontWeight: 700,
-                              color: '#334155',
-                              textAlign: 'left',
-                              textTransform: 'uppercase',
-                              letterSpacing: '.06em',
-                            }}
-                          >
-                            {h}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {pengajuanList.slice(0, 6).map((p, i) => (
-                        <tr
-                          key={i}
-                          style={{ borderBottom: '1px solid #EBF3FF' }}
-                          onMouseEnter={(e) => (e.currentTarget.style.background = '#fafcff')}
-                          onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                        >
-                          <td style={{ padding: '10px 16px' }}>
-                            <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>
-                              {p.warga?.nama_lengkap || p.warga?.name || '-'}
-                            </div>
-                            <div style={{ fontSize: 11, color: '#334155' }}>
-                              {fmtDate(p.created_at)}
-                            </div>
-                          </td>
-                          <td style={{ padding: '10px 16px' }}>
-                            <Badge status={p.status} />
-                          </td>
-                          <td style={{ padding: '10px 16px' }}>
-                            <button
-                              onClick={() => bukaVerifikasi(p)}
-                              style={{
-                                width: 32,
-                                height: 32,
-                                borderRadius: 8,
-                                background: '#EBF3FF',
-                                border: 'none',
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                color: '#0b3fa8',
-                              }}
-                            >
-                              <MI name="open_in_new" size={15} />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                      {pengajuanList.length === 0 && (
-                        <tr>
-                          <td
-                            colSpan="3"
-                            style={{
-                              padding: '32px',
-                              textAlign: 'center',
-                              color: '#334155',
-                              fontSize: 13,
-                            }}
-                          >
-                            Belum ada pengajuan masuk.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+                <div className="db-metrik">
+                  <span className="db-metrik__label">
+                    <Ikon nama="group" ukuran={15} /> Warga terdaftar
+                  </span>
+                  <span className="db-metrik__nilai">{wargaList.length}</span>
+                  <span className="db-metrik__sub">Di {rtLabel(userData.rt)}</span>
                 </div>
 
-                {/* Antrian verifikasi */}
-                <div
-                  style={{
-                    background: '#fff',
-                    borderRadius: 14,
-                    border: '1px solid #DBEAFE',
-                    overflow: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
-                  }}
-                >
-                  <div
-                    style={{
-                      padding: '16px 20px',
-                      borderBottom: '1px solid #f1f5f9',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
+                <div className="db-metrik">
+                  <span className="db-metrik__label">
+                    <Ikon nama="verified" ukuran={15} /> Disetujui
+                  </span>
+                  <span className="db-metrik__nilai">{diterimaCt}</span>
+                  <span className="db-metrik__sub">
+                    {wargaList.length
+                      ? `${Math.round((diterimaCt / Math.max(wargaList.length, 1)) * 100)}% dari warga`
+                      : 'Belum ada data'}
+                  </span>
+                </div>
+
+                <div className="db-metrik">
+                  <span className="db-metrik__label">
+                    <Ikon nama="emoji_events" ukuran={15} /> Prioritas utama
+                  </span>
+                  <span
+                    className="db-metrik__nilai"
+                    style={{ fontSize: '1.15rem', lineHeight: 1.25 }}
                   >
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
-                      Antrian Verifikasi
-                    </div>
-                    <span
-                      style={{
-                        width: 22,
-                        height: 22,
-                        borderRadius: '50%',
-                        background: '#b91c1c',
-                        color: '#fff',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      {pendingCt}
-                    </span>
-                  </div>
-                  <div
-                    style={{
-                      flex: 1,
-                      overflowY: 'auto',
-                      padding: '12px 14px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 8,
-                    }}
-                  >
-                    {pengajuanList
-                      .filter((p) => !p.status || p.status === 'menunggu')
-                      .slice(0, 4)
-                      .map((p, i) => (
-                        <div
-                          key={i}
-                          onClick={() => bukaVerifikasi(p)}
-                          style={{
-                            display: 'flex',
-                            gap: 12,
-                            padding: '12px 14px',
-                            borderRadius: 10,
-                            border: '1px solid #DBEAFE',
-                            cursor: 'pointer',
-                            transition: '.15s',
-                            background: '#FAFCFF',
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.borderColor = '#0b3fa8';
-                            e.currentTarget.style.background = '#f0f7ff';
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.borderColor = '#72879f';
-                            e.currentTarget.style.background = '#f8fafc';
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: 36,
-                              height: 36,
-                              borderRadius: 9,
-                              background: '#fef2f2',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                            }}
-                          >
-                            <MI name="gpp_maybe" fill size={18} style={{ color: '#b91c1c' }} />
-                          </div>
-                          <div style={{ flex: 1, overflow: 'hidden' }}>
-                            <div
-                              style={{
-                                fontSize: 13,
-                                fontWeight: 700,
-                                color: '#0f172a',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {p.warga?.nama_lengkap || p.warga?.name || 'Warga'}
-                            </div>
-                            <div style={{ fontSize: 11, color: '#334155', marginTop: 2 }}>
-                              Menunggu persetujuan &bull; {fmtDate(p.created_at)}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    {pendingCt === 0 && (
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          padding: '32px 0',
-                          gap: 8,
-                        }}
-                      >
-                        <MI name="check_circle" fill size={36} style={{ color: '#166534' }} />
-                        <span style={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>
-                          Semua telah diverifikasi
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <div
-                    style={{
-                      padding: '10px 14px',
-                      borderTop: '1px solid #f1f5f9',
-                      textAlign: 'center',
-                    }}
-                  >
-                    <button
-                      onClick={() => setActiveMenu('verifikasi')}
-                      style={{
-                        fontSize: 12,
-                        fontWeight: 700,
-                        color: '#0b3fa8',
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Lihat Semua
-                    </button>
-                  </div>
+                    {rankingRT[0]?.nama_warga || '—'}
+                  </span>
+                  <span className="db-metrik__sub">
+                    {rankingRT[0]
+                      ? `Nilai V ${Number(rankingRT[0].skor_saw).toFixed(4)}`
+                      : 'Kalkulasi SAW belum dijalankan'}
+                  </span>
                 </div>
               </div>
 
-              {/* Status ranking: warga terlewat & kriteria konstan (BUG-09/BUG-05) */}
               <RankingWarnings
                 dilewati={dilewati}
                 kriteriaTanpaVariasi={kriteriaTanpaVariasi}
                 error={rankingError}
               />
 
-              {/* Top 5 RT */}
-              <div
-                className="tabel-scroll"
-                style={{
-                  background: '#fff',
-                  borderRadius: 14,
-                  border: '1px solid #DBEAFE',
-                }}
-              >
-                <div
-                  style={{
-                    padding: '16px 22px',
-                    borderBottom: '1px solid #f1f5f9',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
-                    Top 5 Peringkat {rtLabel(userData.rt)}
+              {/* Dua panel: antrean kerja (kiri, lebih lebar) dan peringkat. */}
+              <div className="db-grid-2">
+                <section className="db-panel">
+                  <div className="db-panel__head">
+                    <h2 className="db-panel__judul">Perlu tindakan</h2>
+                    <button
+                      type="button"
+                      className="db-btn db-btn--kecil db-btn--garis"
+                      onClick={() => setActiveMenu('verifikasi')}
+                    >
+                      Semua pengajuan
+                      <Ikon nama="arrow_forward" ukuran={14} />
+                    </button>
                   </div>
-                  <button
-                    onClick={() => setActiveMenu('ranking')}
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color: '#0b3fa8',
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Selengkapnya
-                  </button>
-                </div>
-                <table className="mob-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr style={{ background: '#F0F6FF', borderBottom: '1px solid #DBEAFE' }}>
-                      {['Peringkat RT', 'Nama Warga', 'Nilai (V)'].map((h) => (
-                        <th
-                          key={h}
+                  <div className="db-panel__body db-panel__body--rapat">
+                    {pengajuanList
+                      .filter((p) => !p.status || p.status === 'menunggu')
+                      .slice(0, 5)
+                      .map((p, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          className="db-baris"
+                          onClick={() => bukaVerifikasi(p)}
                           style={{
-                            padding: '10px 18px',
-                            fontSize: 11,
-                            fontWeight: 700,
-                            color: '#334155',
+                            width: '100%',
+                            border: 0,
+                            borderBottom: '1px solid var(--bh-line)',
+                            background: 'transparent',
+                            cursor: 'pointer',
                             textAlign: 'left',
-                            textTransform: 'uppercase',
-                            letterSpacing: '.06em',
+                            fontFamily: 'inherit',
                           }}
                         >
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rankingRT.slice(0, 5).map((r, i) => (
-                      <tr
-                        key={i}
-                        style={{ borderBottom: '1px solid #EBF3FF' }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = '#fafcff')}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                      >
-                        <td style={{ padding: '11px 18px' }}>
-                          <div
+                          <span
                             style={{
                               width: 30,
                               height: 30,
-                              borderRadius: '50%',
-                              background: r.ranking <= 3 ? '#0b3fa8' : '#f1f5f9',
-                              color: r.ranking <= 3 ? '#fff' : '#334155',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 12,
-                              fontWeight: 800,
+                              flexShrink: 0,
+                              borderRadius: 'var(--bh-r-control)',
+                              background: 'var(--bh-warn-soft)',
+                              color: 'var(--bh-warn)',
+                              display: 'grid',
+                              placeItems: 'center',
                             }}
                           >
-                            {r.ranking}
-                          </div>
-                        </td>
-                        <td
+                            <Ikon nama="gpp_maybe" isi ukuran={16} />
+                          </span>
+                          <span className="db-baris__utama">
+                            <span className="db-baris__nama">
+                              {p.warga?.nama_lengkap || p.warga?.name || 'Warga'}
+                            </span>
+                            <span className="db-baris__ket">
+                              Diajukan {fmtDate(p.created_at)}
+                            </span>
+                          </span>
+                          <Ikon nama="chevron_right" ukuran={16} warna="var(--bh-ink-4)" />
+                        </button>
+                      ))}
+
+                    {pendingCt === 0 && (
+                      <div className="db-kosong">
+                        <Ikon nama="check_circle" isi ukuran={30} warna="var(--bh-ok)" />
+                        <div className="db-kosong__judul">Semua sudah diverifikasi</div>
+                        <p className="db-kosong__isi">
+                          Tidak ada pengajuan yang menunggu tindakan di {rtLabel(userData.rt)}.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                <section className="db-panel">
+                  <div className="db-panel__head">
+                    <h2 className="db-panel__judul">Peringkat {rtLabel(userData.rt)}</h2>
+                    <button
+                      type="button"
+                      className="db-btn db-btn--kecil db-btn--polos"
+                      onClick={() => setActiveMenu('ranking')}
+                    >
+                      Selengkapnya
+                    </button>
+                  </div>
+                  <div className="db-panel__body db-panel__body--rapat">
+                    {rankingRT.slice(0, 5).map((r, i) => (
+                      <div
+                        key={i}
+                        className={`db-baris ${r.ranking === 1 ? 'db-tabel__juara' : ''}`}
+                      >
+                        <span
+                          className="db-tabel__peringkat"
                           style={{
-                            padding: '11px 18px',
-                            fontSize: 13.5,
-                            fontWeight: 600,
-                            color: '#0f172a',
+                            fontFamily: 'var(--bh-font-display)',
+                            fontWeight: 800,
+                            color: r.ranking <= 3 ? 'var(--bh-accent)' : 'var(--bh-ink-4)',
+                            width: 22,
+                            flexShrink: 0,
                           }}
                         >
-                          {r.nama_warga}
-                        </td>
-                        <td
+                          {r.ranking}
+                        </span>
+                        <span className="db-baris__utama">
+                          <span className="db-baris__nama">{r.nama_warga}</span>
+                          <span className="db-baris__ket">{r.alamat || '—'}</span>
+                        </span>
+                        <span
                           style={{
-                            padding: '11px 18px',
-                            fontSize: 14,
-                            fontWeight: 800,
-                            color: '#0b3fa8',
-                            fontFamily: 'monospace',
+                            fontVariantNumeric: 'tabular-nums',
+                            fontWeight: 700,
+                            fontSize: 'var(--bh-t-sm)',
+                            color: 'var(--bh-ink-2)',
+                            flexShrink: 0,
                           }}
                         >
                           {Number(r.skor_saw).toFixed(4)}
-                        </td>
-                      </tr>
+                        </span>
+                      </div>
                     ))}
                     {rankingRT.length === 0 && (
-                      <tr>
-                        <td
-                          colSpan="3"
-                          style={{
-                            padding: '32px',
-                            textAlign: 'center',
-                            color: '#334155',
-                            fontSize: 13,
-                          }}
-                        >
-                          Belum ada data peringkat. Admin perlu menjalankan kalkulasi SAW.
-                        </td>
-                      </tr>
+                      <div className="db-kosong">
+                        <Ikon nama="leaderboard" ukuran={30} warna="var(--bh-line-strong)" />
+                        <div className="db-kosong__judul">Belum ada peringkat</div>
+                        <p className="db-kosong__isi">
+                          Admin perlu menjalankan kalkulasi SAW lebih dulu.
+                        </p>
+                      </div>
                     )}
-                  </tbody>
-                </table>
+                  </div>
+                </section>
               </div>
+
+              {/* Tabel pengajuan terbaru: padat, semua kolom relevan. */}
+              <section className="db-panel">
+                <div className="db-panel__head">
+                  <h2 className="db-panel__judul">Pengajuan terbaru</h2>
+                  <span style={{ fontSize: 'var(--bh-t-xs)', color: 'var(--bh-ink-4)' }}>
+                    {pengajuanList.length} pengajuan dari wilayah Anda
+                  </span>
+                </div>
+                <div className="db-tabel-wrap">
+                  <table className="db-tabel">
+                    <thead>
+                      <tr>
+                        <th>Nama warga</th>
+                        <th>Diajukan</th>
+                        <th>Status</th>
+                        <th style={{ textAlign: 'right' }}>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pengajuanList.slice(0, 8).map((p, i) => (
+                        <tr key={i}>
+                          <td style={{ fontWeight: 600 }}>
+                            {p.warga?.nama_lengkap || p.warga?.name || '—'}
+                          </td>
+                          <td style={{ color: 'var(--bh-ink-4)' }}>{fmtDate(p.created_at)}</td>
+                          <td>
+                            <Badge status={p.status} />
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <button
+                              type="button"
+                              className="db-btn db-btn--kecil db-btn--polos"
+                              onClick={() => bukaVerifikasi(p)}
+                            >
+                              Tinjau
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                      {pengajuanList.length === 0 && (
+                        <tr>
+                          <td colSpan="4">
+                            <div className="db-kosong">
+                              <div className="db-kosong__judul">Belum ada pengajuan</div>
+                              <p className="db-kosong__isi">
+                                Warga di wilayah Anda belum ada yang mengirim kuesioner.
+                              </p>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
             </div>
           )}
 
